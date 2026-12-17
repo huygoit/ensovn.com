@@ -311,6 +311,8 @@
     }
   },
   "auth": {
+    "emailTaken": "Email này đã có tài khoản",
+    "invalidTwoFactor": "Mã xác thực không đúng",
     "loginTitle": "Đăng nhập",
     "loginSub": "Chào mừng bạn quay lại Enso",
     "signupTitle": "Tạo tài khoản",
@@ -376,6 +378,7 @@
     "deleted": "Tài khoản đã được xoá",
     "totalOrders": "Tổng đơn hàng",
     "activeOrders": "Bạn còn đơn hàng đang xử lý, vui lòng chờ hoàn tất trước khi xoá tài khoản",
+    "lastAdmin": "Phải còn ít nhất một quản trị viên",
     "totalSpent": "Đã chi tiêu"
   },
   "pages": {

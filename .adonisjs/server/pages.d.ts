@@ -18,6 +18,43 @@ declare module '@adonisjs/inertia/types' {
     'account/overview': ExtractProps<(typeof import('../../inertia/pages/account/overview.tsx'))['default']>
     'account/profile': ExtractProps<(typeof import('../../inertia/pages/account/profile.tsx'))['default']>
     'account/wishlist': ExtractProps<(typeof import('../../inertia/pages/account/wishlist.tsx'))['default']>
+    'admin/audit_logs/index': ExtractProps<(typeof import('../../inertia/pages/admin/audit_logs/index.tsx'))['default']>
+    'admin/banners/form': ExtractProps<(typeof import('../../inertia/pages/admin/banners/form.tsx'))['default']>
+    'admin/banners/index': ExtractProps<(typeof import('../../inertia/pages/admin/banners/index.tsx'))['default']>
+    'admin/blocked_phones/index': ExtractProps<(typeof import('../../inertia/pages/admin/blocked_phones/index.tsx'))['default']>
+    'admin/categories/form': ExtractProps<(typeof import('../../inertia/pages/admin/categories/form.tsx'))['default']>
+    'admin/categories/index': ExtractProps<(typeof import('../../inertia/pages/admin/categories/index.tsx'))['default']>
+    'admin/certificates/form': ExtractProps<(typeof import('../../inertia/pages/admin/certificates/form.tsx'))['default']>
+    'admin/certificates/index': ExtractProps<(typeof import('../../inertia/pages/admin/certificates/index.tsx'))['default']>
+    'admin/coupons/form': ExtractProps<(typeof import('../../inertia/pages/admin/coupons/form.tsx'))['default']>
+    'admin/coupons/index': ExtractProps<(typeof import('../../inertia/pages/admin/coupons/index.tsx'))['default']>
+    'admin/customers/index': ExtractProps<(typeof import('../../inertia/pages/admin/customers/index.tsx'))['default']>
+    'admin/customers/show': ExtractProps<(typeof import('../../inertia/pages/admin/customers/show.tsx'))['default']>
+    'admin/dashboard': ExtractProps<(typeof import('../../inertia/pages/admin/dashboard.tsx'))['default']>
+    'admin/faqs/form': ExtractProps<(typeof import('../../inertia/pages/admin/faqs/form.tsx'))['default']>
+    'admin/faqs/index': ExtractProps<(typeof import('../../inertia/pages/admin/faqs/index.tsx'))['default']>
+    'admin/flash_sales/form': ExtractProps<(typeof import('../../inertia/pages/admin/flash_sales/form.tsx'))['default']>
+    'admin/flash_sales/index': ExtractProps<(typeof import('../../inertia/pages/admin/flash_sales/index.tsx'))['default']>
+    'admin/inventory/index': ExtractProps<(typeof import('../../inertia/pages/admin/inventory/index.tsx'))['default']>
+    'admin/leads/index': ExtractProps<(typeof import('../../inertia/pages/admin/leads/index.tsx'))['default']>
+    'admin/newsletter/index': ExtractProps<(typeof import('../../inertia/pages/admin/newsletter/index.tsx'))['default']>
+    'admin/orders/index': ExtractProps<(typeof import('../../inertia/pages/admin/orders/index.tsx'))['default']>
+    'admin/orders/print': ExtractProps<(typeof import('../../inertia/pages/admin/orders/print.tsx'))['default']>
+    'admin/orders/show': ExtractProps<(typeof import('../../inertia/pages/admin/orders/show.tsx'))['default']>
+    'admin/pages/form': ExtractProps<(typeof import('../../inertia/pages/admin/pages/form.tsx'))['default']>
+    'admin/pages/index': ExtractProps<(typeof import('../../inertia/pages/admin/pages/index.tsx'))['default']>
+    'admin/posts/form': ExtractProps<(typeof import('../../inertia/pages/admin/posts/form.tsx'))['default']>
+    'admin/posts/index': ExtractProps<(typeof import('../../inertia/pages/admin/posts/index.tsx'))['default']>
+    'admin/products/form': ExtractProps<(typeof import('../../inertia/pages/admin/products/form.tsx'))['default']>
+    'admin/products/index': ExtractProps<(typeof import('../../inertia/pages/admin/products/index.tsx'))['default']>
+    'admin/questions/index': ExtractProps<(typeof import('../../inertia/pages/admin/questions/index.tsx'))['default']>
+    'admin/retailers/form': ExtractProps<(typeof import('../../inertia/pages/admin/retailers/form.tsx'))['default']>
+    'admin/retailers/index': ExtractProps<(typeof import('../../inertia/pages/admin/retailers/index.tsx'))['default']>
+    'admin/returns/index': ExtractProps<(typeof import('../../inertia/pages/admin/returns/index.tsx'))['default']>
+    'admin/reviews/index': ExtractProps<(typeof import('../../inertia/pages/admin/reviews/index.tsx'))['default']>
+    'admin/settings/edit': ExtractProps<(typeof import('../../inertia/pages/admin/settings/edit.tsx'))['default']>
+    'admin/staff/index': ExtractProps<(typeof import('../../inertia/pages/admin/staff/index.tsx'))['default']>
+    'admin/staff/two_factor': ExtractProps<(typeof import('../../inertia/pages/admin/staff/two_factor.tsx'))['default']>
     'auth/forgot_password': ExtractProps<(typeof import('../../inertia/pages/auth/forgot_password.tsx'))['default']>
     'auth/login': ExtractProps<(typeof import('../../inertia/pages/auth/login.tsx'))['default']>
     'auth/reset_password': ExtractProps<(typeof import('../../inertia/pages/auth/reset_password.tsx'))['default']>

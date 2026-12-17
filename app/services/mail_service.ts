@@ -2,6 +2,7 @@ import mail from '@adonisjs/mail/services/main'
 import logger from '@adonisjs/core/services/logger'
 import env from '#start/env'
 import type Order from '#models/order'
+import type { Translatable } from '#database/json_column'
 import OrderService from '#services/order_service'
 import SettingsService from '#services/settings_service'
 
@@ -139,6 +140,17 @@ export default class MailService {
       heading: pick(locale, 'Đã có hàng!', 'Back in stock!'),
       intro: [pick(locale, `Sản phẩm ${productName} bạn quan tâm đã có hàng trở lại. Số lượng có hạn.`, `${productName} is available again. Limited quantity.`)],
       cta: { label: pick(locale, 'Mua ngay', 'Shop now'), url: productUrl },
+    })
+  }
+
+  static async questionAnswered(question: { email: string | null; authorName: string; question: string; answer: string | null; product: { slug: Translatable } }) {
+    if (!question.email || !question.answer) return
+    const locale = 'vi'
+    await this.send(question.email, locale, {
+      subject: 'Enso đã trả lời câu hỏi của bạn',
+      heading: `Chào ${question.authorName},`,
+      intro: [`Câu hỏi của bạn: ${question.question}`, `Trả lời từ Enso: ${question.answer}`],
+      cta: { label: 'Xem sản phẩm', url: `${appUrl()}/vi/products/${question.product.slug.vi}` },
     })
   }
 

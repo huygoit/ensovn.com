@@ -311,6 +311,8 @@
     }
   },
   "auth": {
+    "emailTaken": "This email already has an account",
+    "invalidTwoFactor": "Invalid authentication code",
     "loginTitle": "Log in",
     "loginSub": "Welcome back to Enso",
     "signupTitle": "Create account",
@@ -376,6 +378,7 @@
     "deleted": "Your account has been deleted",
     "totalOrders": "Total orders",
     "activeOrders": "You have orders in progress, please wait until they are completed",
+    "lastAdmin": "At least one administrator is required",
     "totalSpent": "Total spent"
   },
   "pages": {
