@@ -23,10 +23,14 @@ const appUrl = () => env.get('APP_URL').replace(/\/$/, '')
  * Email giao dịch gửi cho khách. Gửi nền để không chặn request; lỗi chỉ ghi log.
  */
 export default class MailService {
+  /** Lệnh định kỳ bật cờ này để gửi ngay, không để email nằm trong hàng đợi khi tiến trình tắt */
+  static immediate = false
+
   static async send(to: string, locale: string, content: Content) {
     const store = await SettingsService.get('store')
+    const dispatch = this.immediate ? mail.send.bind(mail) : mail.sendLater.bind(mail)
     try {
-      await mail.sendLater((message) => {
+      await dispatch((message) => {
         message
           .to(to)
           .subject(content.subject)
