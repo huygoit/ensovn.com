@@ -766,6 +766,23 @@ export class RateLimitSchema extends BaseModel {
   declare points: number
 }
 
+export class RememberMeTokenSchema extends BaseModel {
+  static $columns = ['createdAt', 'expiresAt', 'hash', 'id', 'tokenableId', 'updatedAt'] as const
+  $columns = RememberMeTokenSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column()
+  declare hash: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare tokenableId: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
 export class RetailerSchema extends BaseModel {
   static $columns = ['address', 'createdAt', 'id', 'isActive', 'mapUrl', 'name', 'phone', 'provinceCode', 'sortOrder', 'type', 'updatedAt', 'url'] as const
   $columns = RetailerSchema.$columns
