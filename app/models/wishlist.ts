@@ -1,0 +1,9 @@
+import { WishlistSchema } from '#database/schema'
+import { belongsTo } from '@adonisjs/lucid/orm'
+import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import Product from '#models/product'
+
+export default class Wishlist extends WishlistSchema {
+  @belongsTo(() => Product)
+  declare product: BelongsTo<typeof Product>
+}

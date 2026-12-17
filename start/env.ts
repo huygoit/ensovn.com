@@ -34,4 +34,29 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   // Limiter
   LIMITER_STORE: Env.schema.enum(['database', 'memory'] as const),
+
+  // Lưu file upload
+  DRIVE_DISK: Env.schema.enum(['fs'] as const),
+
+  // Đăng nhập Google, để trống thì ẩn nút
+  GOOGLE_CLIENT_ID: Env.schema.string.optional(),
+  GOOGLE_CLIENT_SECRET: Env.schema.string.optional(),
+
+  // Email: file (ghi ra tmp/mails khi phát triển) | smtp
+  MAIL_MAILER: Env.schema.enum(['file', 'smtp'] as const),
+  MAIL_FROM_NAME: Env.schema.string(),
+  MAIL_FROM_ADDRESS: Env.schema.string(),
+  SMTP_HOST: Env.schema.string.optional(),
+  SMTP_PORT: Env.schema.number.optional(),
+  SMTP_USERNAME: Env.schema.string.optional(),
+  SMTP_PASSWORD: Env.schema.string.optional(),
+
+  // Cổng thanh toán VNPay
+  VNPAY_TMN_CODE: Env.schema.string.optional(),
+  VNPAY_HASH_SECRET: Env.schema.string.optional(),
+  VNPAY_URL: Env.schema.string(),
+
+  // Cloudflare Turnstile chống spam, để trống thì tắt
+  TURNSTILE_SITE_KEY: Env.schema.string.optional(),
+  TURNSTILE_SECRET_KEY: Env.schema.string.optional(),
 })
