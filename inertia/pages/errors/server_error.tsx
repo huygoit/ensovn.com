@@ -1,18 +1,24 @@
-import { Head } from '@inertiajs/react'
+import { Head, Link } from '@inertiajs/react'
+import { ServerCrash } from 'lucide-react'
 import StoreLayout from '~/layouts/store'
 import { useI18n } from '~/hooks/use_i18n'
 
 export default function ServerError() {
-  const { t } = useI18n()
+  const { t, path } = useI18n()
 
   return (
-    <section className="mx-auto max-w-xl px-4 py-24 text-center">
+    <StoreLayout>
       <Head title="500" />
-      <p className="text-sm font-semibold text-primary">500</p>
-      <h1 className="mt-2 text-3xl font-bold">{t('errors.serverErrorTitle')}</h1>
-      <p className="mt-4 text-slate-600">{t('errors.serverErrorText')}</p>
-    </section>
+      <section className="mx-auto max-w-xl px-4 py-20 text-center">
+        <span className="mx-auto mb-5 flex size-20 items-center justify-center rounded-full bg-rose-50 text-sale">
+          <ServerCrash size={38} />
+        </span>
+        <h1 className="text-3xl font-extrabold">{t('errors.serverErrorTitle')}</h1>
+        <p className="mt-4 text-slate-600">{t('errors.serverErrorText')}</p>
+        <Link href={path('/')} className="btn-primary mt-8">
+          {t('common.home')}
+        </Link>
+      </section>
+    </StoreLayout>
   )
 }
-
-ServerError.layout = [StoreLayout]

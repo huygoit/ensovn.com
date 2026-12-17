@@ -1,61 +1,70 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
-import UserTransformer from '#transformers/user_transformer'
 import BaseInertiaMiddleware from '@adonisjs/inertia/inertia_middleware'
 import i18nManager from '@adonisjs/i18n/services/main'
+import env from '#start/env'
+import CartService from '#services/cart_service'
+import SettingsService from '#services/settings_service'
+import NavigationService from '#services/navigation_service'
+import TurnstileService from '#services/turnstile_service'
 
 export default class InertiaMiddleware extends BaseInertiaMiddleware {
-  share(ctx: HttpContext) {
+  async share(ctx: HttpContext) {
     /**
-     * The share method is called everytime an Inertia page is rendered. In
-     * certain cases, a page may get rendered before the session middleware
-     * or the auth middleware are executed. For example: During a 404 request.
-     *
-     * In that case, we must always assume that HttpContext is not fully hydrated
-     * with all the properties
+     * Trang lỗi có thể được render trước khi session, auth, i18n chạy,
+     * nên không được giả định HttpContext đã đầy đủ
      */
-    const { auth, request, i18n } = ctx as Partial<HttpContext>
+    const { auth, i18n } = ctx as Partial<HttpContext>
     const locale = i18n?.locale ?? i18nManager.defaultLocale
+    const user = auth?.user
+    const isAdmin = ctx.request.url().startsWith('/admin')
+    const settings = await SettingsService.all()
 
-    const theme: 'light' | 'dark' =
-      request?.plainCookie('app_theme', {
-        defaultValue: 'light',
-        encoded: false,
-      }) ?? 'light'
-
-    /**
-     * Data shared with all Inertia pages. Make sure you are using
-     * transformers for rich data-types like Models.
-     */
     return {
       errors: ctx.inertia.always(this.getValidationErrors(ctx)),
-      user: ctx.inertia.always(auth?.user ? UserTransformer.transform(auth.user) : undefined),
-      preferences: ctx.inertia.always({ theme }),
       locale: ctx.inertia.always(locale),
       messages: ctx.inertia.always(i18nManager.getTranslationsFor(locale)),
+      user: ctx.inertia.always(
+        user
+          ? {
+              id: user.id,
+              fullName: user.fullName,
+              email: user.email,
+              initials: user.initials,
+              role: user.role,
+              isStaff: user.isStaff,
+            }
+          : null
+      ),
+      cartCount: isAdmin || !auth ? 0 : await CartService.count(await CartService.current(ctx as HttpContext)),
+      // Chỉ tải khi mở giỏ hàng nhanh (partial reload)
+      cartDrawer: ctx.inertia.optional(async () =>
+        CartService.summarize(await CartService.current(ctx as HttpContext), locale)
+      ),
+      store: settings.store,
+      social: settings.social,
+      analytics: settings.analytics,
+      freeShippingThreshold: settings.shipping.freeShippingThreshold,
+      categories: isAdmin ? [] : await NavigationService.categories(locale),
+      footerPages: isAdmin ? [] : await NavigationService.footerPages(locale),
+      appUrl: env.get('APP_URL'),
+      turnstileSiteKey: TurnstileService.siteKey,
+      googleLogin: Boolean(env.get('GOOGLE_CLIENT_ID')),
     }
   }
 
   flash(ctx: HttpContext) {
-    /**
-     * Flash messages travel in the dedicated `flash` field of the page
-     * object instead of props, and the client strips them from history
-     * state so they never reappear when navigating back.
-     */
     const { session } = ctx as Partial<HttpContext>
-
     const success: string | undefined = session?.flashMessages.get('success')
     const error: string | undefined = session?.flashMessages.get('error')
-
-    return { success, error }
+    const openCart: boolean | undefined = session?.flashMessages.get('openCart')
+    return { success, error, openCart }
   }
 
   async handle(ctx: HttpContext, next: NextFn) {
     await this.init(ctx)
-
     const output = await next()
     this.dispose(ctx)
-
     return output
   }
 }

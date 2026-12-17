@@ -4,6 +4,17 @@
  */
 
 export const controllers = {
-  NewAccount: () => import('#controllers/new_account_controller'),
-  Session: () => import('#controllers/session_controller'),
+  Account: () => import('#controllers/account_controller'),
+  Auth: () => import('#controllers/auth_controller'),
+  Seo: () => import('#controllers/seo_controller'),
+  store: {
+    Cart: () => import('#controllers/store/cart_controller'),
+    Checkout: () => import('#controllers/store/checkout_controller'),
+    Content: () => import('#controllers/store/content_controller'),
+    Engagement: () => import('#controllers/store/engagement_controller'),
+    Home: () => import('#controllers/store/home_controller'),
+    Orders: () => import('#controllers/store/orders_controller'),
+    Payments: () => import('#controllers/store/payments_controller'),
+    Products: () => import('#controllers/store/products_controller'),
+  },
 }

@@ -3,15 +3,9 @@ import type { NextFn } from '@adonisjs/core/types/http'
 import type { Authenticators } from '@adonisjs/auth/types'
 
 /**
- * Auth middleware is used authenticate HTTP requests and deny
- * access to unauthenticated users.
+ * Chưa đăng nhập thì chuyển về trang đăng nhập theo ngôn ngữ hiện tại
  */
 export default class AuthMiddleware {
-  /**
-   * The URL to redirect to, when authentication fails
-   */
-  redirectTo = '/login'
-
   async handle(
     ctx: HttpContext,
     next: NextFn,
@@ -19,7 +13,9 @@ export default class AuthMiddleware {
       guards?: (keyof Authenticators)[]
     } = {}
   ) {
-    await ctx.auth.authenticateUsing(options.guards, { loginRoute: this.redirectTo })
+    const locale = ctx.i18n?.locale ?? 'vi'
+    const back = encodeURIComponent(ctx.request.url(true))
+    await ctx.auth.authenticateUsing(options.guards, { loginRoute: `/${locale}/login?next=${back}` })
     return next()
   }
 }

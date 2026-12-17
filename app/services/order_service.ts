@@ -376,7 +376,7 @@ export default class OrderService {
       canCancel: order.canCustomerCancel,
       canPay: order.paymentMethod === 'vnpay' && order.paymentStatus !== 'paid' && order.status === 'pending',
       canReturn: order.status === 'delivered',
-      createdAt: order.createdAt.toISO(),
+      createdAt: order.createdAt.toISO()!,
       items: order.items.map((i) => ({
         name: i.productName,
         variantLabel: i.variantLabel,
@@ -387,7 +387,7 @@ export default class OrderService {
         lineTotal: i.lineTotal,
         productId: i.productId,
       })),
-      histories: order.histories.map((h) => ({ status: h.toStatus, note: h.note, createdAt: h.createdAt.toISO() })),
+      histories: order.histories.map((h) => ({ status: h.toStatus, note: h.note, createdAt: h.createdAt.toISO()! })),
     }
   }
 }

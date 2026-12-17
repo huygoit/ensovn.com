@@ -1,13 +1,11 @@
-import { Link, usePage } from '@inertiajs/react'
+import { Link } from '@inertiajs/react'
+import { useI18n } from '~/hooks/use_i18n'
 
-/**
- * Logo tạm thời. Ảnh gốc có tỉ lệ khoảng 4,6 : 1, "size" là chiều cao tính bằng px
- */
-export default function Logo({ size = 28 }: { size?: number }) {
-  const { props } = usePage()
+export default function Logo({ className = 'h-10' }: { className?: string }) {
+  const { path } = useI18n()
   return (
-    <Link href={`/${props.locale}`} aria-label="Enso" className="inline-flex">
-      <img src="/images/logo-enso.png" alt="Enso" height={size} style={{ height: size, width: 'auto' }} />
+    <Link href={path('/')} className="inline-flex shrink-0 items-center" aria-label="Enso">
+      <img src="/images/logo-enso.png" alt="Enso" className={`w-auto ${className}`} />
     </Link>
   )
 }

@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import Product from '#models/product'
 import ProductVariant from '#models/product_variant'
 import FlashSaleItem from '#models/flash_sale_item'
+import FlashSale from '#models/flash_sale'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import { tr } from '#services/i18n_helpers'
 
@@ -91,6 +92,7 @@ export default class CatalogService {
       name: tr(product.name, locale),
       shortDescription: tr(product.shortDescription, locale),
       category: product.category ? tr(product.category.name, locale) : null,
+      icon: product.category?.icon ?? 'package',
       image: imageUrl(product.images[0]?.path, 400),
       hoverImage: imageUrl(product.images[1]?.path, 400),
       variantId: variant?.id ?? null,
@@ -108,6 +110,50 @@ export default class CatalogService {
   static async cards(products: Product[], locale: string) {
     const flash = await this.flashPrices(products.flatMap((p) => p.variants.map((v) => v.id)))
     return products.map((p) => this.toCard(p, locale, flash))
+  }
+
+  /**
+   * Chương trình flash sale đang chạy kèm thẻ sản phẩm theo đúng biến thể giảm giá.
+   * Không có chương trình hoặc đã bán hết suất thì trả về null để ẩn khối.
+   */
+  static async activeFlashSale(locale: string) {
+    const now = DateTime.now().toSQL()!
+    const sale = await FlashSale.query()
+      .where('is_active', true)
+      .where('starts_at', '<=', now)
+      .where('ends_at', '>', now)
+      .orderBy('ends_at')
+      .preload('items', (q) => q.preload('variant'))
+      .first()
+    if (!sale || !sale.items.length) return null
+
+    const products = await this.cardQuery().whereIn('id', [...new Set(sale.items.map((i) => i.variant.productId))])
+    const productMap = new Map(products.map((p) => [p.id, p]))
+    const cards = sale.items
+      .filter((item) => productMap.has(item.variant.productId) && item.variant.isActive)
+      .map((item) => {
+        const product = productMap.get(item.variant.productId)!
+        const card = this.toCard(product, locale, new Map())
+        const soldOut = item.soldCount >= item.quantityLimit
+        return {
+          ...card,
+          name: product.variants.length > 1 ? `${card.name} - ${tr(item.variant.label, locale)}` : card.name,
+          variantId: item.variant.id,
+          price: soldOut ? item.variant.price : item.salePrice,
+          compareAtPrice: soldOut ? item.variant.compareAtPrice : item.variant.price,
+          inStock: !soldOut && this.availableStock(product, item.variant) > 0,
+          flash: {
+            flashSaleItemId: item.id,
+            salePrice: item.salePrice,
+            quantityLimit: item.quantityLimit,
+            soldCount: item.soldCount,
+            perOrderLimit: item.perOrderLimit,
+            endsAt: sale.endsAt.toISO()!,
+          },
+        }
+      })
+    if (!cards.length) return null
+    return { name: tr(sale.name, locale), endsAt: sale.endsAt.toISO()!, products: cards }
   }
 
   /**
