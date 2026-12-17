@@ -1,0 +1,19 @@
+{
+  "home": {
+    "badge": "100% tự nhiên",
+    "title": "Chỉ có không khí trong lành",
+    "lead": "Hạt khử mùi tự nhiên, không hương liệu. Loại bỏ mùi hôi trong tủ lạnh, nhà bếp, tủ quần áo, giày, tủ giày và xe hơi thay vì che đậy chúng.",
+    "cta": "Xem sản phẩm"
+  },
+  "errors": {
+    "notFoundTitle": "Không tìm thấy trang",
+    "notFoundText": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
+    "serverErrorTitle": "Đã có lỗi xảy ra",
+    "serverErrorText": "Hệ thống đang gặp sự cố. Vui lòng thử lại sau ít phút."
+  },
+  "footer": {
+    "tagline": "Giải pháp khử mùi tự nhiên từ Đà Nẵng",
+    "address": "100 Lê Sỹ, phường Hoà Xuân, TP. Đà Nẵng",
+    "rights": "Bảo lưu mọi quyền"
+  }
+}

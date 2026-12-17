@@ -1,0 +1,19 @@
+{
+  "home": {
+    "badge": "100% natural",
+    "title": "Nothing but naturally fresh air",
+    "lead": "Natural, fragrance-free deodorizing beads. They remove odors in fridges, kitchens, wardrobes, shoes, shoe cabinets and cars instead of masking them.",
+    "cta": "Shop products"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The page you are looking for does not exist or has been moved.",
+    "serverErrorTitle": "Something went wrong",
+    "serverErrorText": "We are having a problem. Please try again in a few minutes."
+  },
+  "footer": {
+    "tagline": "Natural odor solutions from Da Nang",
+    "address": "100 Le Sy St, Hoa Xuan Ward, Da Nang, Vietnam",
+    "rights": "All rights reserved"
+  }
+}
