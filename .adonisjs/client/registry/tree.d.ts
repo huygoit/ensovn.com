@@ -39,6 +39,7 @@ export interface ApiDefinition {
   }
   products: {
     store: typeof routes['products.store']
+    clone: typeof routes['products.clone']
     update: typeof routes['products.update']
     destroy: typeof routes['products.destroy']
     uploadImage: typeof routes['products.upload_image']

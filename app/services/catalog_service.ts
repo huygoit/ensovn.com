@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
 import Product from '#models/product'
+import Category from '#models/category'
 import ProductVariant from '#models/product_variant'
 import FlashSaleItem from '#models/flash_sale_item'
 import FlashSale from '#models/flash_sale'
@@ -161,6 +162,27 @@ export default class CatalogService {
    */
   static findBySlug(slug: string, locale: string) {
     return this.cardQuery().whereRaw('slug->>? = ?', [locale, slug]).first()
+  }
+
+  /**
+   * Đổi slug danh mục hoặc sản phẩm sang đúng ngôn ngữ đang xem
+   */
+  static async localizePath(link: string | null, locale: string) {
+    if (!link) return null
+    const match = /^\/products\/([^/?#]+)$/.exec(link)
+    if (!match) return link
+    const slug = match[1]
+    const category = await Category.query()
+      .where('is_active', true)
+      .where((qb) => qb.whereRaw(`slug->>'vi' = ?`, [slug]).orWhereRaw(`slug->>'en' = ?`, [slug]))
+      .first()
+    if (category) return `/products/${tr(category.slug, locale)}`
+    const product = await Product.query()
+      .where('is_active', true)
+      .where((qb) => qb.whereRaw(`slug->>'vi' = ?`, [slug]).orWhereRaw(`slug->>'en' = ?`, [slug]))
+      .first()
+    if (product) return `/products/${tr(product.slug, locale)}`
+    return link
   }
 }
 

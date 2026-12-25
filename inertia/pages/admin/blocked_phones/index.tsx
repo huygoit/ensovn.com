@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react'
+import { Ban } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { Card, DateText, DeleteButton, EmptyRow, PageHeader, RowActions, Table, Td, TextInput } from '~/components/admin/ui'
 
@@ -21,7 +22,7 @@ export default function BlockedPhonesIndex({ phones }: { phones: { id: number; p
             <TextInput label="Lý do" name="reason" />
           </div>
           <button type="submit" className="btn-primary btn-sm">
-            Chặn
+            <Ban size={15} /> Chặn
           </button>
         </form>
       </Card>

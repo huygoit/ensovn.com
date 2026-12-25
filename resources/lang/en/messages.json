@@ -62,6 +62,7 @@
   },
   "home": {
     "title": "Only fresh air",
+    "seoTitle": "Natural fragrance-free deodorizers",
     "metaDescription": "Natural, fragrance-free deodorizing beads for fridges, kitchens, wardrobes, shoes, shoe cabinets and cars. Remove odors instead of masking them.",
     "shopBySpace": "Shop by space",
     "shopBySpaceSub": "A dedicated product for every space for the best results",
@@ -107,6 +108,7 @@
   },
   "catalog": {
     "title": "Products",
+    "categoryTitle": "{name} deodorizer",
     "searchResults": "Results for \"{q}\"",
     "count": "{count} products",
     "sort": "Sort",
@@ -399,6 +401,7 @@
     "dealerSub": "Distribute natural deodorizing products with attractive margins and marketing support.",
     "dealerBenefits": "Volume-based discounts|Display and sales material support|Natural products that are easy to sell|Fast replacement of defective goods",
     "businessCta": "Request a consultation",
+    "businessSub": "Odor and emission solutions for businesses, hotels, offices and fishing boats. Enso surveys the site and proposes a suitable plan.",
     "leadName": "Full name",
     "leadCompany": "Store / company name",
     "leadMessage": "Message",
@@ -407,6 +410,7 @@
     "blogSub": "Tips to keep your home, fridge and car fresh",
     "readMore": "Read more",
     "faqTitle": "Frequently asked questions",
+    "faqSub": "Answers about using Enso deodorizers, shipping, payment and returns",
     "faqGroups": {
       "general": "General",
       "usage": "Usage",

@@ -31,23 +31,37 @@ type Props = {
 
 export default function Home(props: Props) {
   const { t, path } = useI18n()
-  const { categories, store, appUrl } = usePage().props
+  const { categories, store, appUrl, locale } = usePage().props
+  const origin = appUrl.replace(/\/$/, '')
 
   return (
     <StoreLayout>
       <Seo
-        title={`Enso - ${t('home.title')}`}
+        title={t('home.seoTitle')}
         description={t('home.metaDescription')}
-        jsonLd={{
-          '@context': 'https://schema.org',
-          '@type': 'Organization',
-          'name': store.companyName,
-          'url': appUrl,
-          'logo': `${appUrl}/images/logo-enso.png`,
-          'telephone': store.phone,
-          'email': store.email,
-          'address': store.address,
-        }}
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            'name': store.companyName,
+            'url': `${origin}/${locale}`,
+            'logo': `${origin}/images/logo-enso.png`,
+            'telephone': store.phone,
+            'email': store.email,
+            'address': { '@type': 'PostalAddress', 'streetAddress': store.address, 'addressCountry': 'VN' },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            'name': 'Enso',
+            'url': `${origin}/${locale}`,
+            'potentialAction': {
+              '@type': 'SearchAction',
+              'target': `${origin}/${locale}/products?q={search_term_string}`,
+              'query-input': 'required name=search_term_string',
+            },
+          },
+        ]}
       />
 
       <div className="container-page pt-4 sm:pt-6">
@@ -62,7 +76,7 @@ export default function Home(props: Props) {
           {categories.map((c) => (
             <Link
               key={c.id}
-              href={path(`/products?category=${c.slug}`)}
+              href={path(`/products/${c.slug}`)}
               className="group flex flex-col items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-2 py-4 text-center transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 sm:py-6"
             >
               <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-50 to-accent-50 text-primary transition group-hover:from-primary group-hover:to-primary-light group-hover:text-white sm:size-16">
@@ -84,7 +98,7 @@ export default function Home(props: Props) {
 
       {props.bundles.length > 0 && (
         <section className="container-page mt-14">
-          <SectionHeading title={t('home.bundles')} subtitle={t('home.bundlesSub')} href={path('/products?category=combo-tiet-kiem')} />
+          <SectionHeading title={t('home.bundles')} subtitle={t('home.bundlesSub')} href={path(`/products/${categories.find((c) => c.slug === 'combo-tiet-kiem' || c.slug === 'value-bundles')?.slug ?? 'combo-tiet-kiem'}`)} />
           <ProductGrid products={props.bundles} />
         </section>
       )}

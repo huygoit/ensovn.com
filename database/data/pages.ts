@@ -6,6 +6,10 @@ export const PAGES = [
     type: 'page',
     slug: { vi: 'gioi-thieu', en: 'about' },
     title: { vi: 'Về Enso', en: 'About Enso' },
+    metaDescription: {
+      vi: 'Enso Dana phát triển hạt khử mùi từ khoáng chất tự nhiên tại Đà Nẵng, loại bỏ mùi thay vì che mùi.',
+      en: 'Enso Dana in Da Nang makes natural mineral deodorizers that remove odors instead of masking them.',
+    },
     showInFooter: true,
     content: {
       vi: `**Enso** là viết tắt của *Environmental Solutions* - Giải pháp môi trường. Trong nghệ thuật Thiền, *ensō* là vòng tròn được vẽ bằng một nét bút, tượng trưng cho sự tự do và thanh tịnh.
@@ -46,6 +50,10 @@ We develop highly effective, 100% natural products that keep the air in everyday
     type: 'page',
     slug: { vi: 'giai-phap-doanh-nghiep', en: 'business-solutions' },
     title: { vi: 'Giải pháp cho doanh nghiệp', en: 'Business solutions' },
+    metaDescription: {
+      vi: 'Giải pháp xử lý mùi và khí thải Enso cho doanh nghiệp, khách sạn, văn phòng và tàu cá.',
+      en: 'Enso odor and emission solutions for businesses, hotels, offices and fishing boats.',
+    },
     showInFooter: true,
     content: {
       vi: `Ngoài sản phẩm gia dụng, Enso cung cấp giải pháp xử lý mùi và khí thải cho doanh nghiệp:
@@ -70,6 +78,10 @@ Every site is different, so our engineers will survey and propose a suitable sol
     type: 'policy',
     slug: { vi: 'chinh-sach-doi-tra', en: 'return-policy' },
     title: { vi: 'Chính sách đổi trả và hoàn tiền', en: 'Return and refund policy' },
+    metaDescription: {
+      vi: 'Đổi trả trong 7 ngày nếu sản phẩm lỗi hoặc giao sai. Xem cách gửi yêu cầu và thời gian hoàn tiền của Enso.',
+      en: 'Return within 7 days for defects or wrong items. See how to request a return and when Enso refunds.',
+    },
     showInFooter: true,
     content: {
       vi: `### Điều kiện đổi trả
@@ -112,6 +124,10 @@ Enso covers return shipping when the error is ours.`,
     type: 'policy',
     slug: { vi: 'chinh-sach-van-chuyen', en: 'shipping-policy' },
     title: { vi: 'Chính sách vận chuyển', en: 'Shipping policy' },
+    metaDescription: {
+      vi: 'Enso giao hàng toàn quốc. Nội thành Đà Nẵng trong ngày, tỉnh khác 2-4 ngày làm việc. Miễn phí ship theo ngưỡng trên website.',
+      en: 'Enso ships nationwide. Inner Da Nang same or next day, other provinces in 2-4 business days. Free shipping above the site threshold.',
+    },
     showInFooter: true,
     content: {
       vi: `### Phạm vi giao hàng
@@ -144,6 +160,10 @@ For COD orders you may inspect the outside of the package before paying. If it l
     type: 'policy',
     slug: { vi: 'chinh-sach-thanh-toan', en: 'payment-policy' },
     title: { vi: 'Chính sách thanh toán', en: 'Payment policy' },
+    metaDescription: {
+      vi: 'Thanh toán COD hoặc VNPay. Đơn online cần hoàn tất trong 30 phút. Có xuất hoá đơn VAT khi thanh toán.',
+      en: 'Pay by COD or VNPay. Online payments must finish within 30 minutes. VAT invoices are available at checkout.',
+    },
     showInFooter: true,
     content: {
       vi: `### Hình thức thanh toán
@@ -174,6 +194,10 @@ Tick "Company invoice" at checkout and the e-invoice will be emailed to you.`,
     type: 'policy',
     slug: { vi: 'chinh-sach-bao-mat', en: 'privacy-policy' },
     title: { vi: 'Chính sách bảo mật thông tin', en: 'Privacy policy' },
+    metaDescription: {
+      vi: 'Enso thu thập dữ liệu cần thiết để giao hàng, không bán thông tin khách và chỉ gửi khuyến mãi khi bạn đồng ý.',
+      en: 'Enso collects only the data needed to deliver orders, never sells customer data, and sends promotions only with consent.',
+    },
     showInFooter: true,
     content: {
       vi: `Chính sách này tuân thủ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.
@@ -218,6 +242,10 @@ We use essential cookies for cart and sign-in. Analytics cookies are only enable
     type: 'policy',
     slug: { vi: 'dieu-khoan-su-dung', en: 'terms-of-use' },
     title: { vi: 'Điều khoản sử dụng', en: 'Terms of use' },
+    metaDescription: {
+      vi: 'Điều khoản đặt hàng, giá, mã giảm giá và quyền sở hữu nội dung khi mua hàng trên website Enso.',
+      en: 'Terms for ordering, prices, coupons and content ownership when shopping on the Enso website.',
+    },
     showInFooter: true,
     content: {
       vi: `Khi sử dụng website, bạn đồng ý với các điều khoản sau:
@@ -240,6 +268,10 @@ We use essential cookies for cart and sign-in. Analytics cookies are only enable
     type: 'policy',
     slug: { vi: 'giai-quyet-khieu-nai', en: 'complaints' },
     title: { vi: 'Cơ chế giải quyết khiếu nại', en: 'Complaint handling' },
+    metaDescription: {
+      vi: 'Gửi khiếu nại qua hotline, email hoặc website. Enso xác nhận trong 24 giờ và phản hồi phương án trong 3 ngày làm việc.',
+      en: 'Send complaints by hotline, email or the website. Enso confirms within 24 hours and replies within 3 business days.',
+    },
     showInFooter: true,
     content: {
       vi: `### Tiếp nhận

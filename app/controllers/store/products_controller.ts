@@ -23,15 +23,22 @@ const PRICE_RANGES: Record<string, [number, number | null]> = {
 }
 
 export default class ProductsController {
-  async index({ inertia, request, i18n }: HttpContext) {
-    const locale = i18n.locale
-    const { category: categorySlug, q, sort = 'featured', price, flash, page = 1 } = request.qs()
-    const keyword = typeof q === 'string' ? q.trim().slice(0, 100) : ''
+  async index(ctx: HttpContext) {
+    const categorySlug = ctx.request.input('category')
+    // URL cũ ?category= chuyển 301 sang /products/:slug
+    if (typeof categorySlug === 'string' && categorySlug.trim()) {
+      return this.redirectCategoryQuery(ctx, categorySlug.trim())
+    }
+    return this.catalog(ctx, null)
+  }
 
-    // Chấp nhận slug của cả hai ngôn ngữ để link chia sẻ vẫn chạy khi đổi ngôn ngữ
-    const category = categorySlug
-      ? await Category.query().where('is_active', true).where((qb) => qb.whereRaw(`slug->>'vi' = ?`, [categorySlug]).orWhereRaw(`slug->>'en' = ?`, [categorySlug])).first()
-      : null
+  /**
+   * Danh sách sản phẩm, có thể lọc theo danh mục trên đường dẫn /products/:slug
+   */
+  private async catalog({ inertia, request, i18n }: HttpContext, category: Category | null) {
+    const locale = i18n.locale
+    const { q, sort = 'featured', price, flash, page = 1 } = request.qs()
+    const keyword = typeof q === 'string' ? q.trim().slice(0, 100) : ''
 
     const query = CatalogService.cardQuery()
     if (category) query.where('category_id', category.id)
@@ -74,6 +81,10 @@ export default class ProductsController {
     const paginator = await query.paginate(Number(page) || 1, PER_PAGE)
     const products = await CatalogService.cards(paginator.all(), locale)
 
+    const alternates = category
+      ? { vi: `/vi/products/${category.slug.vi}`, en: `/en/products/${category.slug.en}` }
+      : { vi: '/vi/products', en: '/en/products' }
+
     return inertia.render('products/index', {
       products,
       meta: { total: paginator.total, currentPage: paginator.currentPage, lastPage: paginator.lastPage },
@@ -81,7 +92,35 @@ export default class ProductsController {
       category: category
         ? { name: tr(category.name, locale), description: tr(category.description, locale), icon: category.icon, slugs: category.slug }
         : null,
+      alternates,
     })
+  }
+
+  private async redirectCategoryQuery(ctx: HttpContext, categorySlug: string) {
+    const locale = ctx.i18n.locale
+    const category = await this.findCategory(categorySlug)
+    const target = category ? `/${locale}/products/${tr(category.slug, locale)}` : `/${locale}/products`
+    const params = new URLSearchParams()
+    for (const [key, value] of Object.entries(ctx.request.qs())) {
+      if (key === 'category' || value === undefined || value === null || value === '') continue
+      params.set(key, String(value))
+    }
+    const qs = params.toString()
+    return ctx.response.redirect().withQs(false).status(301).toPath(qs ? `${target}?${qs}` : target)
+  }
+
+  private findCategory(slug: string) {
+    // Chấp nhận slug của cả hai ngôn ngữ để link chia sẻ vẫn chạy khi đổi ngôn ngữ
+    return Category.query()
+      .where('is_active', true)
+      .where((qb) => qb.whereRaw(`slug->>'vi' = ?`, [slug]).orWhereRaw(`slug->>'en' = ?`, [slug]))
+      .first()
+  }
+
+  private querySuffix(request: HttpContext['request']) {
+    const raw = request.url(true)
+    const index = raw.indexOf('?')
+    return index >= 0 ? raw.slice(index) : ''
   }
 
   /**
@@ -102,8 +141,32 @@ export default class ProductsController {
     return cards.map((c) => ({ id: c.id, name: c.name, slug: c.slug, image: c.image, icon: c.icon, price: c.price }))
   }
 
-  async show({ inertia, params, i18n, response, auth }: HttpContext) {
+  async show(ctx: HttpContext) {
+    const { inertia, params, i18n, response, auth } = ctx
     const locale = i18n.locale
+
+    const category = await this.findCategory(params.slug)
+    if (category) {
+      const correct = tr(category.slug, locale)
+      const leftoverCategory = ctx.request.input('category')
+      if (correct !== params.slug || leftoverCategory) {
+        const search = new URLSearchParams()
+        for (const [key, value] of Object.entries(ctx.request.qs())) {
+          if (key === 'category' || value === undefined || value === null || value === '') continue
+          search.set(key, String(value))
+        }
+        const qs = search.toString()
+        return response.redirect().withQs(false).status(301).toPath(`/${locale}/products/${correct}${qs ? `?${qs}` : ''}`)
+      }
+      return this.catalog(ctx, category)
+    }
+
+    const categoryRedirect = await SlugRedirect.query().where('entity_type', 'category').where('old_slug', params.slug).orderBy('created_at', 'desc').first()
+    if (categoryRedirect) {
+      const target = await Category.query().where('id', categoryRedirect.entityId).where('is_active', true).first()
+      if (target) return response.redirect().withQs(false).status(301).toPath(`/${locale}/products/${tr(target.slug, locale)}${this.querySuffix(ctx.request)}`)
+    }
+
     const product = await CatalogService.findBySlug(params.slug, locale)
 
     if (!product) {

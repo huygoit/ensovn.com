@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Category from '#models/category'
 import { categoryValidator } from '#validators/admin'
-import { flashOk, log, rememberSlug, uniqueSlug, vi } from '#controllers/admin/helpers'
+import { flashOk, log, rememberSlug, uniqueCatalogSlug, vi } from '#controllers/admin/helpers'
 import NavigationService from '#services/navigation_service'
 
 const ICONS = ['refrigerator', 'cooking-pot', 'shirt', 'footprints', 'archive', 'car', 'package']
@@ -65,8 +65,9 @@ export default class AdminCategoriesController {
   }
 
   private async attributes(data: { name_vi: string; name_en?: string | null; slug_vi?: string | null; slug_en?: string | null; description_vi?: string | null; description_en?: string | null; icon: string; isActive?: boolean; sortOrder?: number }, ignoreId: number | null) {
-    const viSlug = data.slug_vi || (await uniqueSlug(Category, data.name_vi, 'slug', 'vi', ignoreId ?? undefined))
-    const enSlug = data.slug_en || (await uniqueSlug(Category, data.name_en || data.name_vi, 'slug', 'en', ignoreId ?? undefined))
+    const ignore = { categoryId: ignoreId ?? undefined }
+    const viSlug = await uniqueCatalogSlug(data.slug_vi || data.name_vi, 'vi', ignore)
+    const enSlug = await uniqueCatalogSlug(data.slug_en || data.name_en || data.name_vi, 'en', ignore)
     return {
       name: { vi: data.name_vi, en: data.name_en || data.name_vi },
       slug: { vi: viSlug, en: enSlug },

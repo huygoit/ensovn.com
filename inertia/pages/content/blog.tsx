@@ -11,7 +11,7 @@ export default function Blog({ posts, meta }: { posts: Post[]; meta: { currentPa
   const { t, path } = useI18n()
   return (
     <StoreLayout>
-      <Seo title={t('pages.blogTitle')} description={t('pages.blogSub')} />
+      <Seo title={t('pages.blogTitle')} description={t('pages.blogSub')} noindex={meta.currentPage > 1} />
       <div className="container-page pb-10">
         <Breadcrumbs items={[{ label: t('common.home'), href: path('/') }, { label: t('pages.blogTitle') }]} />
         <div className="mb-8">

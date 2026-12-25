@@ -36,6 +36,24 @@ export default class ImageService {
   }
 
   /**
+   * Sao chép bộ ảnh WebP sang đường dẫn mới, dùng khi nhân bản sản phẩm
+   */
+  static async copy(base: string | null | undefined, folder: string) {
+    if (!base || base.startsWith('/')) return base ?? null
+    const next = `${folder}/${randomUUID()}`
+    const disk = drive.use()
+    let copied = false
+    for (const width of SIZES) {
+      const from = `${base}-${width}.webp`
+      if (await disk.exists(from)) {
+        await disk.put(`${next}-${width}.webp`, await disk.getBytes(from))
+        copied = true
+      }
+    }
+    return copied ? next : null
+  }
+
+  /**
    * Lưu file tài liệu (PDF chứng nhận) nguyên bản
    */
   static async storeFile(file: MultipartFile, folder: string) {

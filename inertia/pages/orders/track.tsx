@@ -11,7 +11,7 @@ export default function TrackOrder({ code }: { code: string }) {
 
   return (
     <StoreLayout>
-      <Seo title={t('order.trackTitle')} />
+      <Seo title={t('order.trackTitle')} description={t('order.trackText')} />
       <div className="container-page flex justify-center py-12">
         <div className="card w-full max-w-md p-6 sm:p-8">
           <span className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary-50 text-primary">

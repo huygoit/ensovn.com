@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { router } from '@inertiajs/react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Copy, Download, Plus, Trash2, Upload } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
-import { Card, CheckInput, DeleteButton, FileInput, LangTabs, PageHeader, ResourceForm, SelectInput, TextArea, TextInput } from '~/components/admin/ui'
+import { Card, CheckInput, DeleteButton, FileInput, LangTabs, MoneyInput, PageHeader, ResourceForm, SelectInput, TextArea, TextInput } from '~/components/admin/ui'
 
 type Lang = { vi: string; en: string }
 type Variant = { id?: number; sku: string; label: Lang; price: number; compareAtPrice: number | null; stock: number; weightGrams: number; lowStockThreshold: number; isActive: boolean; isDefault: boolean }
@@ -32,20 +32,65 @@ type Props = {
   product: Product | null
   categories: { id: number; name: string }[]
   componentVariants: { id: number; name: string }[]
+  sourceProducts: { id: number; name: string }[]
 }
 
 const blankVariant = (): Variant => ({ sku: '', label: { vi: '', en: '' }, price: 0, compareAtPrice: null, stock: 0, weightGrams: 0, lowStockThreshold: 5, isActive: true, isDefault: false })
 
-export default function ProductForm({ product, categories, componentVariants }: Props) {
+export default function ProductForm(props: Props) {
+  // Tạo mới và sửa dùng chung trang, cần gắn key để form nhận lại dữ liệu sau khi nhân bản
+  return <ProductFormEditor key={props.product?.id ?? 'create'} {...props} />
+}
+
+function ProductFormEditor({ product, categories, componentVariants, sourceProducts }: Props) {
   const [variants, setVariants] = useState<Variant[]>(product?.variants.length ? product.variants : [{ ...blankVariant(), isDefault: true }])
   const [specs, setSpecs] = useState(product?.specs.length ? product.specs : [])
   const [bundle, setBundle] = useState(product?.bundleItems ?? [])
+  const [sourceId, setSourceId] = useState(sourceProducts[0]?.id ?? 0)
   const action = product ? `/admin/products/${product.id}` : '/admin/products'
+
+  const cloneFrom = (id: number) => {
+    if (!id || !window.confirm('Nhân bản sản phẩm này? Bản sao sẽ ẩn, tồn kho 0.')) return
+    router.post(`/admin/products/${id}/clone`)
+  }
 
   return (
     <>
-      <PageHeader title={product ? product.name.vi : 'Thêm sản phẩm'} subtitle={product ? `/${product.slug.vi}` : undefined} />
-      <ResourceForm action={action} method={product ? 'put' : 'post'} destroy={product ? `/admin/products/${product.id}` : undefined} back="/admin/products">
+      <PageHeader
+        title={product ? product.name.vi : 'Thêm sản phẩm'}
+        subtitle={product ? `/${product.slug.vi}` : undefined}
+        action={
+          product ? (
+            <button type="button" onClick={() => cloneFrom(product.id)} className="btn-outline btn-sm">
+              <Copy size={15} /> Nhân bản
+            </button>
+          ) : undefined
+        }
+      />
+      {!product && sourceProducts.length > 0 && (
+        <Card className="mb-5">
+          <h2 className="mb-1 font-bold">Nhân bản từ sản phẩm nguồn</h2>
+          <p className="mb-4 text-[13px] text-slate-500">Sao chép nội dung, quy cách, combo và ảnh. Bản sao đang ẩn, tồn kho bằng 0, SKU và đường dẫn được tạo mới.</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="min-w-[16rem] flex-1">
+              <label className="label" htmlFor="sourceProduct">
+                Sản phẩm nguồn
+              </label>
+              <select id="sourceProduct" className="input" value={sourceId} onChange={(e) => setSourceId(Number(e.target.value))}>
+                {sourceProducts.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button type="button" onClick={() => cloneFrom(sourceId)} className="btn-outline">
+              <Copy size={16} /> Nhân bản
+            </button>
+          </div>
+        </Card>
+      )}
+      <ResourceForm action={action} method={product ? 'put' : 'post'} destroy={product ? `/admin/products/${product.id}` : undefined} back="/admin/products" stickyActions>
         <div className="grid gap-5 lg:grid-cols-3">
           <div className="space-y-5 lg:col-span-2">
             <Card>
@@ -74,8 +119,8 @@ export default function ProductForm({ product, categories, componentVariants }: 
                       <TextInput label="SKU" name={`variants[${i}][sku]`} defaultValue={v.sku} required />
                       <TextInput label="Tên quy cách (VI)" name={`variants[${i}][label_vi]`} defaultValue={v.label.vi} required />
                       <TextInput label="Tên quy cách (EN)" name={`variants[${i}][label_en]`} defaultValue={v.label.en} />
-                      <TextInput label="Giá bán (đ)" name={`variants[${i}][price]`} type="number" defaultValue={v.price} required />
-                      <TextInput label="Giá gốc (đ)" name={`variants[${i}][compareAtPrice]`} type="number" defaultValue={v.compareAtPrice ?? ''} hint="Để trống nếu không giảm giá" />
+                      <MoneyInput label="Giá bán (đ)" name={`variants[${i}][price]`} defaultValue={v.price} required />
+                      <MoneyInput label="Giá gốc (đ)" name={`variants[${i}][compareAtPrice]`} defaultValue={v.compareAtPrice ?? ''} hint="Để trống nếu không giảm giá" />
                       <TextInput label="Khối lượng (gram)" name={`variants[${i}][weightGrams]`} type="number" defaultValue={v.weightGrams} />
                       <TextInput label="Ngưỡng cảnh báo tồn kho" name={`variants[${i}][lowStockThreshold]`} type="number" defaultValue={v.lowStockThreshold} />
                     </div>
@@ -84,8 +129,8 @@ export default function ProductForm({ product, categories, componentVariants }: 
                       <CheckInput label="Đang bán" name={`variants[${i}][isActive]`} checked={v.isActive} />
                       <CheckInput label="Quy cách mặc định" name={`variants[${i}][isDefault]`} checked={v.isDefault} />
                       {variants.length > 1 && (
-                        <button type="button" onClick={() => setVariants(variants.filter((_, j) => j !== i))} className="ml-auto text-sm text-sale hover:underline">
-                          Bỏ quy cách này
+                        <button type="button" onClick={() => setVariants(variants.filter((_, j) => j !== i))} className="ml-auto inline-flex items-center gap-1 text-sm text-sale hover:underline">
+                          <Trash2 size={14} /> Bỏ quy cách này
                         </button>
                       )}
                     </div>
@@ -143,8 +188,8 @@ export default function ProductForm({ product, categories, componentVariants }: 
               <Card>
                 <h2 className="mb-3 font-bold">Mã QR trang sản phẩm</h2>
                 <img src={product.qr} alt="Mã QR" className="mx-auto size-44" />
-                <a href={product.qr} download={`qr-${product.slug.vi}.png`} className="mt-2 block text-center text-sm font-medium text-primary hover:underline">
-                  Tải ảnh QR
+                <a href={product.qr} download={`qr-${product.slug.vi}.png`} className="mt-2 flex items-center justify-center gap-1 text-sm font-medium text-primary hover:underline">
+                  <Download size={14} /> Tải ảnh QR
                 </a>
               </Card>
             )}
@@ -202,7 +247,7 @@ function Images({ product }: { product: Product }) {
       >
         <FileInput label="Thêm ảnh" name="image" hint="Ảnh tự chuyển sang WebP, tối đa 8MB" />
         <button type="submit" className="btn-outline btn-sm mt-3">
-          Tải lên
+          <Upload size={15} /> Tải lên
         </button>
       </form>
     </Card>

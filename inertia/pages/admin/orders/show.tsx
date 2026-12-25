@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react'
+import { Printer, RefreshCw, Save } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { Badge, Card, DateText, Money, PageHeader, TextArea, TextInput } from '~/components/admin/ui'
 
@@ -62,7 +63,7 @@ export default function OrderShow({ order }: { order: Order }) {
         subtitle={`${order.customerName} · ${order.phone}`}
         action={
           <a href={`/admin/orders/${order.code}/print`} target="_blank" className="btn-outline btn-sm">
-            In phiếu giao
+            <Printer size={15} /> In phiếu giao
           </a>
         }
       />
@@ -163,7 +164,7 @@ export default function OrderShow({ order }: { order: Order }) {
                 )}
                 <TextArea label="Ghi chú (gửi kèm email cho khách)" name="note" value={statusForm.data.note} onChange={(e) => statusForm.setData('note', e.target.value)} rows={2} />
                 <button type="submit" disabled={statusForm.processing} className="btn-primary w-full">
-                  Cập nhật
+                  <RefreshCw size={16} /> Cập nhật
                 </button>
               </form>
             </Card>
@@ -203,7 +204,7 @@ export default function OrderShow({ order }: { order: Order }) {
             >
               <textarea value={noteForm.data.adminNote} onChange={(e) => noteForm.setData('adminNote', e.target.value)} rows={3} className="input" placeholder="Chỉ nhân viên thấy" />
               <button type="submit" disabled={noteForm.processing} className="btn-outline btn-sm mt-2">
-                Lưu ghi chú
+                <Save size={15} /> Lưu ghi chú
               </button>
             </form>
           </Card>

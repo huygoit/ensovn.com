@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react'
+import { ShieldCheck } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { Card, PageHeader } from '~/components/admin/ui'
 
@@ -35,7 +36,7 @@ export default function TwoFactorSetup({ qr, secret }: { qr: string; secret: str
             />
             {form.errors.code && <p className="field-error">{form.errors.code}</p>}
             <button type="submit" disabled={form.processing} className="btn-primary w-full">
-              Xác nhận và bật
+              <ShieldCheck size={16} /> Xác nhận và bật
             </button>
           </form>
         </Card>

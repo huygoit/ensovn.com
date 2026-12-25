@@ -32,6 +32,7 @@ router
     router.get('/products', [ProductsController, 'index']).as('admin.products')
     router.get('/products/create', [ProductsController, 'create']).as('admin.products.create')
     router.post('/products', [ProductsController, 'store'])
+    router.post('/products/:id/clone', [ProductsController, 'clone'])
     router.get('/products/:id/edit', [ProductsController, 'edit']).as('admin.products.edit')
     router.put('/products/:id', [ProductsController, 'update'])
     router.delete('/products/:id', [ProductsController, 'destroy'])

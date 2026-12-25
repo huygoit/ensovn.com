@@ -73,6 +73,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/products_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'products.clone': {
+    methods: ["POST"]
+    pattern: '/admin/products/:id/clone'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/products_controller').default['clone']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/products_controller').default['clone']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/products_controller').default['clone']>>>
+    }
+  }
   'admin.products.edit': {
     methods: ["GET","HEAD"]
     pattern: '/admin/products/:id/edit'

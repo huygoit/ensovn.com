@@ -8,7 +8,7 @@ import BundleItem from '#models/bundle_item'
 import ImageService, { IMAGE_RULES } from '#services/image_service'
 import { imageUrl } from '#services/catalog_service'
 import { productValidator } from '#validators/admin'
-import { flashOk, log, paginate, rememberSlug, uniqueSlug, vi } from '#controllers/admin/helpers'
+import { flashOk, log, paginate, rememberSlug, uniqueCatalogSlug, vi } from '#controllers/admin/helpers'
 import type { Translatable } from '#database/json_column'
 import QRCode from 'qrcode'
 import env from '#start/env'
@@ -129,6 +129,90 @@ export default class AdminProductsController {
     return ctx.response.redirect().back()
   }
 
+  /**
+   * Nhân bản sản phẩm nguồn: nội dung, quy cách, combo, ảnh.
+   * Bản sao ẩn, tồn kho 0, SKU/slug mới để không đụng hàng đang bán.
+   */
+  async clone(ctx: HttpContext) {
+    const source = await Product.query()
+      .where('id', ctx.params.id)
+      .preload('variants', (q) => q.orderBy('sort_order'))
+      .preload('images', (q) => q.orderBy('sort_order'))
+      .preload('bundleItems')
+      .firstOrFail()
+
+    const name = {
+      vi: `${source.name.vi} (bản sao)`,
+      en: `${source.name.en || source.name.vi} (copy)`,
+    }
+    const slug = {
+      vi: await uniqueCatalogSlug(name.vi, 'vi'),
+      en: await uniqueCatalogSlug(name.en, 'en'),
+    }
+
+    const product = await db.transaction(async (trx) => {
+      const created = await Product.create(
+        {
+          name,
+          slug,
+          shortDescription: source.shortDescription,
+          description: source.description,
+          usageGuide: source.usageGuide,
+          metaTitle: source.metaTitle,
+          metaDescription: source.metaDescription,
+          categoryId: source.categoryId,
+          type: source.type,
+          isActive: false,
+          isFeatured: false,
+          dryIntervalDays: source.dryIntervalDays,
+          lifetimeDays: source.lifetimeDays,
+          sortOrder: source.sortOrder,
+          specs: source.specs,
+          soldCount: 0,
+          ratingAvg: '0',
+          ratingCount: 0,
+        },
+        { client: trx }
+      )
+
+      for (const [index, variant] of source.variants.entries()) {
+        await ProductVariant.create(
+          {
+            productId: created.id,
+            sku: await this.uniqueSku(variant.sku, trx),
+            label: variant.label,
+            price: variant.price,
+            compareAtPrice: variant.compareAtPrice,
+            stock: 0,
+            weightGrams: variant.weightGrams,
+            lowStockThreshold: variant.lowStockThreshold,
+            isActive: variant.isActive,
+            isDefault: variant.isDefault,
+            sortOrder: index,
+          },
+          { client: trx }
+        )
+      }
+
+      if (created.type === 'bundle') {
+        for (const item of source.bundleItems) {
+          await BundleItem.create({ bundleId: created.id, variantId: item.variantId, quantity: item.quantity }, { client: trx })
+        }
+      }
+
+      return created
+    })
+
+    for (const image of source.images) {
+      const path = await ImageService.copy(image.path, 'products')
+      if (path) await ProductImage.create({ productId: product.id, path, sortOrder: image.sortOrder })
+    }
+
+    await log(ctx, 'product.clone', { type: 'product', id: product.id }, { sourceId: source.id })
+    flashOk(ctx, 'Đã nhân bản sản phẩm. Bản sao đang ẩn, hãy kiểm tra rồi bật bán.')
+    return ctx.response.redirect(`/admin/products/${product.id}/edit`)
+  }
+
   async destroy(ctx: HttpContext) {
     const product = await Product.findOrFail(ctx.params.id)
     const images = await ProductImage.query().where('product_id', product.id)
@@ -164,11 +248,23 @@ export default class AdminProductsController {
       .whereHas('product', (q) => q.where('type', 'single'))
       .preload('product')
       .orderBy('product_id')
+    const sourceProducts = await Product.query().orderBy('sort_order').orderBy('id', 'desc')
     return {
       product: null,
       categories: categories.map((c) => ({ id: c.id, name: vi(c.name) })),
       componentVariants: componentVariants.map((v) => ({ id: v.id, name: `${vi(v.product.name)} · ${vi(v.label)} (${v.sku})` })),
+      sourceProducts: sourceProducts.map((p) => ({ id: p.id, name: vi(p.name) })),
     }
+  }
+
+  private async uniqueSku(sku: string, trx: Parameters<Product['useTransaction']>[0]) {
+    const suffix = '-COPY'
+    const base = `${sku.slice(0, Math.max(1, 50 - suffix.length))}${suffix}`
+    for (let i = 0; i < 100; i++) {
+      const candidate = i === 0 ? base : `${base}${i + 1}`.slice(0, 50)
+      if (!(await ProductVariant.query({ client: trx }).where('sku', candidate).first())) return candidate
+    }
+    return `${base.slice(0, 40)}-${Date.now()}`.slice(0, 50)
   }
 
   private attributes(data: Awaited<ReturnType<typeof productValidator.validate>>) {
@@ -193,8 +289,9 @@ export default class AdminProductsController {
   }
 
   private async slugs(data: Record<string, unknown>, ignoreId: number | null) {
-    const viSlug = String(data.slug_vi || '') || (await uniqueSlug(Product, String(data.name_vi), 'slug', 'vi', ignoreId ?? undefined))
-    const enSlug = String(data.slug_en || '') || (await uniqueSlug(Product, String(data.name_en || data.name_vi), 'slug', 'en', ignoreId ?? undefined))
+    const ignore = { productId: ignoreId ?? undefined }
+    const viSlug = await uniqueCatalogSlug(String(data.slug_vi || data.name_vi), 'vi', ignore)
+    const enSlug = await uniqueCatalogSlug(String(data.slug_en || data.name_en || data.name_vi), 'en', ignore)
     return { vi: viSlug, en: enSlug }
   }
 

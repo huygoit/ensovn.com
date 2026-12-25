@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react'
+import { Link } from '@inertiajs/react'
 import { ServerCrash } from 'lucide-react'
 import StoreLayout from '~/layouts/store'
+import Seo from '~/components/seo'
 import { useI18n } from '~/hooks/use_i18n'
 
 export default function ServerError() {
@@ -8,7 +9,7 @@ export default function ServerError() {
 
   return (
     <StoreLayout>
-      <Head title="500" />
+      <Seo title={t('errors.serverErrorTitle')} noindex />
       <section className="mx-auto max-w-xl px-4 py-20 text-center">
         <span className="mx-auto mb-5 flex size-20 items-center justify-center rounded-full bg-rose-50 text-sale">
           <ServerCrash size={38} />

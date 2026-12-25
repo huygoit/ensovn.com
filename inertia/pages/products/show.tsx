@@ -95,8 +95,8 @@ export default function ProductShow(props: Props) {
 
   const breadcrumbs = [
     { label: t('common.home'), href: path('/') },
-    ...(product.category ? [{ label: product.category.name, href: path(`/products?category=${product.category.slug}`) }] : []),
-    { label: product.name },
+    ...(product.category ? [{ label: product.category.name, href: path(`/products/${product.category.slug}`) }] : []),
+    { label: product.name, href: path(`/products/${product.slug}`) },
   ]
 
   return (
@@ -112,8 +112,9 @@ export default function ProductShow(props: Props) {
             '@context': 'https://schema.org',
             '@type': 'Product',
             'name': product.name,
+            'url': appUrl + props.alternates[locale],
             'description': product.shortDescription,
-            'image': product.images.map((i) => appUrl + i.large),
+            'image': product.images.length ? product.images.map((i) => appUrl + i.large) : [`${appUrl.replace(/\/$/, '')}/images/logo-enso.png`],
             'brand': { '@type': 'Brand', 'name': 'Enso' },
             'sku': variant.sku,
             'offers': product.variants.map((v) => ({
@@ -142,7 +143,7 @@ export default function ProductShow(props: Props) {
 
           <div>
             {product.category && (
-              <Link href={path(`/products?category=${product.category.slug}`)} className="text-xs font-bold tracking-wide text-accent uppercase hover:underline">
+              <Link href={path(`/products/${product.category.slug}`)} className="text-xs font-bold tracking-wide text-accent uppercase hover:underline">
                 {product.category.name}
               </Link>
             )}

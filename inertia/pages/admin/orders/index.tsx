@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, router } from '@inertiajs/react'
-import { Download } from 'lucide-react'
+import { Check, Download, Truck, X } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { Badge, DateText, EmptyRow, Money, PageHeader, Pager, SearchForm, SelectFilter, Table, Td } from '~/components/admin/ui'
 
@@ -54,9 +54,16 @@ export default function OrdersIndex({ orders, meta, filters }: { orders: Row[]; 
       {picked.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-primary-50 px-4 py-2.5 text-sm">
           <span className="font-semibold text-primary">Đã chọn {picked.length} đơn</span>
-          {['confirmed', 'shipping', 'delivered', 'cancelled'].map((s) => (
+          {(
+            [
+              ['confirmed', Check],
+              ['shipping', Truck],
+              ['delivered', Check],
+              ['cancelled', X],
+            ] as const
+          ).map(([s, Icon]) => (
             <button key={s} type="button" onClick={() => bulk(s)} className="btn-outline h-8 px-3 text-xs">
-              {STATUS[s]}
+              <Icon size={13} /> {STATUS[s]}
             </button>
           ))}
         </div>

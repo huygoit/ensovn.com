@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react'
+import { Eye } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { Badge, DateText, Money, PageHeader, StatCard, Table, Td } from '~/components/admin/ui'
 
@@ -91,8 +92,8 @@ export default function Dashboard({ stats, todos, lowStock, recentOrders, chart,
                   <DateText iso={o.createdAt} />
                 </Td>
                 <Td>
-                  <Link href={`/admin/orders/${o.code}`} className="text-sm font-medium text-primary hover:underline">
-                    Xem
+                  <Link href={`/admin/orders/${o.code}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                    <Eye size={14} /> Xem
                   </Link>
                 </Td>
               </tr>

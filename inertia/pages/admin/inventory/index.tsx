@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import { router } from '@inertiajs/react'
+import { Save, SlidersHorizontal } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { DateText, EmptyRow, PageHeader, Pager, SearchForm, Table, Td, TextInput } from '~/components/admin/ui'
 
@@ -26,8 +27,8 @@ export default function InventoryIndex({ variants, logs, meta }: { variants: { i
               <Td className={v.low ? 'font-bold text-sale' : 'font-semibold'}>{v.stock}</Td>
               <Td>{v.threshold}</Td>
               <Td>
-                <button type="button" onClick={() => setAdjust(adjust === v.id ? null : v.id)} className="text-sm font-medium text-primary hover:underline">
-                  Điều chỉnh
+                <button type="button" onClick={() => setAdjust(adjust === v.id ? null : v.id)} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                  <SlidersHorizontal size={14} /> Điều chỉnh
                 </button>
               </Td>
             </tr>
@@ -49,7 +50,7 @@ export default function InventoryIndex({ variants, logs, meta }: { variants: { i
                       <TextInput label="Lý do" name="note" />
                     </div>
                     <button type="submit" className="btn-primary btn-sm">
-                      Lưu
+                      <Save size={15} /> Lưu
                     </button>
                   </form>
                 </td>

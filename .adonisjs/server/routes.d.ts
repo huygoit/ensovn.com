@@ -9,6 +9,7 @@ export type ScannedRoutes = {
     'admin.products': { paramsTuple?: []; params?: {} }
     'admin.products.create': { paramsTuple?: []; params?: {} }
     'products.store': { paramsTuple?: []; params?: {} }
+    'products.clone': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.products.edit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'products.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'products.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -355,6 +356,7 @@ export type ScannedRoutes = {
   }
   POST: {
     'products.store': { paramsTuple?: []; params?: {} }
+    'products.clone': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'products.upload_image': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.store': { paramsTuple?: []; params?: {} }
     'orders.bulk_status': { paramsTuple?: []; params?: {} }

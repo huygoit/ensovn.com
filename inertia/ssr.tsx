@@ -4,9 +4,12 @@ import { TuyauProvider } from '@adonisjs/inertia/react'
 import { resolvePageComponent } from '@adonisjs/inertia/helpers'
 import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react'
 
+const appName = import.meta.env.VITE_APP_NAME || 'Enso'
+
 export default function render(page: any) {
   return createInertiaApp({
     page,
+    title: (title) => (title ? `${title} - ${appName}` : appName),
     render: ReactDOMServer.renderToString,
     resolve: async (name) => {
       const resolvedPage = await resolvePageComponent(

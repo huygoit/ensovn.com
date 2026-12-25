@@ -5,6 +5,19 @@ export function formatPrice(value: number) {
   return `${new Intl.NumberFormat('vi-VN').format(value)}₫`
 }
 
+/** Chỉ giữ chữ số từ chuỗi tiền người dùng nhập */
+export function moneyDigits(value: string) {
+  return value.replace(/\D/g, '')
+}
+
+/** Hiển thị số tiền theo kiểu Việt Nam: 129.000 */
+export function formatMoneyInput(value: string | number | null | undefined) {
+  if (value === null || value === undefined || value === '') return ''
+  const digits = moneyDigits(String(value))
+  if (!digits) return ''
+  return new Intl.NumberFormat('vi-VN').format(Number(digits))
+}
+
 export function formatDate(iso: string | null | undefined, locale: string, withTime = false) {
   if (!iso) return ''
   // Cố định múi giờ để server render và trình duyệt cho cùng kết quả
@@ -29,4 +42,9 @@ export function localePath(locale: string, path: string) {
   if (/^(https?:|mailto:|tel:|#)/.test(path)) return path
   if (/^\/(vi|en)(\/|$|\?)/.test(path)) return path
   return `/${locale}${path === '/' ? '' : path.startsWith('/') ? path : `/${path}`}`
+}
+
+/** Đường dẫn danh mục hoặc trang tất cả sản phẩm */
+export function catalogPath(categorySlug?: string | null) {
+  return categorySlug ? `/products/${categorySlug}` : '/products'
 }

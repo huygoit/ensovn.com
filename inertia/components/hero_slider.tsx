@@ -50,10 +50,13 @@ export default function HeroSlider({ banners }: { banners: BannerData[] }) {
         onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
         className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto rounded-3xl"
       >
-        {banners.map((b, i) => (
+        {banners.map((b, i) => {
+          const Heading = i === 0 ? 'h1' : 'h2'
+          return (
           <div key={b.id} className="relative w-full shrink-0 snap-center" aria-roledescription="slide" aria-label={`${i + 1}/${banners.length}`}>
             {b.image ? (
               <Link href={b.linkUrl ? path(b.linkUrl) : '#'} className="block">
+                {i === 0 && <h1 className="sr-only">{b.title}</h1>}
                 <picture>
                   {b.mobileImage && <source media="(max-width: 640px)" srcSet={b.mobileImage} />}
                   <img src={b.image} alt={b.title} className="aspect-[4/3] w-full object-cover sm:aspect-[21/8]" loading={i === 0 ? 'eager' : 'lazy'} />
@@ -66,7 +69,7 @@ export default function HeroSlider({ banners }: { banners: BannerData[] }) {
                   <span className="badge mb-4 bg-white/15 text-white ring-1 ring-white/25 backdrop-blur">
                     <Leaf size={13} /> Enso · 100% natural
                   </span>
-                  <h2 className="text-[28px] leading-tight font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">{b.title}</h2>
+                  <Heading className="text-[28px] leading-tight font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">{b.title}</Heading>
                   {b.subtitle && <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/90 sm:text-lg">{b.subtitle}</p>}
                   {b.ctaLabel && b.linkUrl && (
                     <Link href={path(b.linkUrl)} className="btn btn-lg mt-7 bg-white text-primary shadow-lg hover:bg-highlight hover:text-ink">
@@ -77,7 +80,8 @@ export default function HeroSlider({ banners }: { banners: BannerData[] }) {
               </div>
             )}
           </div>
-        ))}
+          )
+        })}
       </div>
 
       {banners.length > 1 && (

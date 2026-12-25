@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useForm } from '@inertiajs/react'
+import { EyeOff, MessageSquareReply, Send, X } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { Badge, DateText, DeleteButton, PageHeader, Pager, SearchForm, SelectFilter } from '~/components/admin/ui'
 
@@ -41,7 +42,7 @@ function QuestionCard({ question }: { question: Row }) {
       {question.answer && <p className="mt-2 rounded-lg bg-accent-50 px-3 py-2 text-sm text-accent-dark">Đã trả lời: {question.answer}</p>}
       <div className="mt-3 flex items-center gap-2">
         <button type="button" onClick={() => setOpen(!open)} className="btn-outline btn-sm">
-          {open ? 'Đóng' : 'Trả lời'}
+          {open ? <X size={15} /> : <MessageSquareReply size={15} />} {open ? 'Đóng' : 'Trả lời'}
         </button>
         <DeleteButton href={`/admin/questions/${question.id}`} />
       </div>
@@ -57,7 +58,7 @@ function QuestionCard({ question }: { question: Row }) {
           <textarea value={form.data.answer} onChange={(e) => form.setData('answer', e.target.value)} rows={3} className="input" placeholder="Câu trả lời hiển thị công khai" required />
           <div className="flex gap-2">
             <button type="submit" disabled={form.processing} className="btn-primary btn-sm">
-              Đăng câu trả lời
+              <Send size={15} /> Đăng câu trả lời
             </button>
             <button
               type="button"
@@ -67,7 +68,7 @@ function QuestionCard({ question }: { question: Row }) {
               }}
               className="btn-ghost btn-sm"
             >
-              Ẩn câu hỏi
+              <EyeOff size={15} /> Ẩn câu hỏi
             </button>
           </div>
         </form>

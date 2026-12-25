@@ -17,18 +17,17 @@ type SeoProps = {
 export default function Seo(props: SeoProps) {
   const { url, props: shared } = usePage()
   const base = shared.appUrl.replace(/\/$/, '')
-  const pathOnly = url.split('?')[0]
+  const pathOnly = url.split('?')[0].replace(/\/+$/, '') || '/'
   const canonical = base + (props.alternates?.[shared.locale] ?? pathOnly)
   const image = props.image ? (props.image.startsWith('http') ? props.image : base + props.image) : `${base}/images/logo-enso.png`
   const alternates = props.alternates ?? {
     vi: pathOnly.replace(/^\/(vi|en)/, '/vi'),
     en: pathOnly.replace(/^\/(vi|en)/, '/en'),
   }
-
   return (
     <Head title={props.title}>
       {props.description && <meta name="description" content={props.description} />}
-      {props.noindex && <meta name="robots" content="noindex, nofollow" />}
+      {props.noindex && <meta name="robots" content="noindex, follow" />}
       <link rel="canonical" href={canonical} />
       {Object.entries(alternates).map(([lang, href]) => (
         <link key={lang} rel="alternate" hrefLang={lang} href={base + href} />

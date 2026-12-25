@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { router, usePage } from '@inertiajs/react'
+import { Link, router, usePage } from '@inertiajs/react'
 import { PackageSearch, SlidersHorizontal, Zap } from 'lucide-react'
 import StoreLayout from '~/layouts/store'
 import Seo from '~/components/seo'
 import { ProductGrid } from '~/components/product_card'
 import { Breadcrumbs, CategoryIcon, Drawer, EmptyState, Pagination } from '~/components/ui'
 import { useI18n } from '~/hooks/use_i18n'
+import { catalogPath } from '~/lib/format'
 import type { ProductCardData } from '~/types'
 
 type Filters = { category: string | null; q: string; sort: string; price: string | null; flash: boolean }
@@ -14,11 +15,13 @@ type Props = {
   meta: { total: number; currentPage: number; lastPage: number }
   filters: Filters
   category: { name: string; description: string; icon: string; slugs: { vi: string; en: string } } | null
+  alternates: Record<string, string>
 }
 
-export default function ProductIndex({ products, meta, filters, category }: Props) {
-  const { t, path } = useI18n()
-  const { categories } = usePage().props
+export default function ProductIndex({ products, meta, filters, category, alternates }: Props) {
+  const { t, path, locale } = useI18n()
+  const { categories, appUrl } = usePage().props
+  const baseUrl = appUrl.replace(/\/$/, '')
   const [filterOpen, setFilterOpen] = useState(false)
 
   const sorts = [
@@ -37,7 +40,6 @@ export default function ProductIndex({ products, meta, filters, category }: Prop
   function query(next: Partial<Filters> & { page?: number }) {
     const merged = { ...filters, page: undefined, ...next }
     const params: Record<string, string | number> = {}
-    if (merged.category) params.category = merged.category
     if (merged.q) params.q = merged.q
     if (merged.sort && merged.sort !== 'featured') params.sort = merged.sort
     if (merged.price) params.price = merged.price
@@ -46,24 +48,33 @@ export default function ProductIndex({ products, meta, filters, category }: Prop
     return params
   }
 
-  function apply(next: Partial<Filters>) {
-    router.get(path('/products'), query(next), { preserveScroll: true, preserveState: true })
+  function catalogHref(next: Partial<Filters> & { page?: number } = {}) {
+    const merged = { ...filters, ...next }
+    const params = new URLSearchParams(query(next) as Record<string, string>).toString()
+    const base = path(catalogPath(merged.category))
+    return params ? `${base}?${params}` : base
   }
 
-  const hrefFor = (page: number) => `${path('/products')}?${new URLSearchParams(query({ page }) as Record<string, string>).toString()}`
-  const title = filters.q ? t('catalog.searchResults', { q: filters.q }) : category ? category.name : filters.flash ? t('nav.flashSale') : t('common.allProducts')
+  function apply(next: Partial<Filters>) {
+    router.get(catalogHref(next), {}, { preserveScroll: true, preserveState: true })
+  }
+
+  const hrefFor = (page: number) => catalogHref({ page })
+  const heading = filters.q ? t('catalog.searchResults', { q: filters.q }) : category ? category.name : filters.flash ? t('nav.flashSale') : t('common.allProducts')
+  const title = category && !filters.q ? t('catalog.categoryTitle', { name: category.name }) : heading
   const hasFilters = Boolean(filters.category || filters.price || filters.flash || filters.q)
+  const filtered = Boolean(filters.q || filters.price || filters.flash || (filters.sort && filters.sort !== 'featured') || meta.currentPage > 1)
 
   const filterPanel = (
     <div className="space-y-7">
       <div>
         <h3 className="mb-3 text-sm font-bold">{t('catalog.category')}</h3>
         <div className="space-y-1">
-          <FilterOption active={!filters.category} onClick={() => apply({ category: null })}>
+          <FilterOption active={!filters.category} href={catalogHref({ category: null })}>
             {t('catalog.all')}
           </FilterOption>
           {categories.map((c) => (
-            <FilterOption key={c.id} active={filters.category === c.slug} onClick={() => apply({ category: c.slug })}>
+            <FilterOption key={c.id} active={filters.category === c.slug} href={catalogHref({ category: c.slug })}>
               <CategoryIcon name={c.icon} size={17} className="text-primary" /> {c.name}
             </FilterOption>
           ))}
@@ -73,7 +84,7 @@ export default function ProductIndex({ products, meta, filters, category }: Prop
         <h3 className="mb-3 text-sm font-bold">{t('catalog.price')}</h3>
         <div className="space-y-1">
           {prices.map((p) => (
-            <FilterOption key={p.value} active={filters.price === p.value} onClick={() => apply({ price: filters.price === p.value ? null : p.value })}>
+            <FilterOption key={p.value} active={filters.price === p.value} href={catalogHref({ price: filters.price === p.value ? null : p.value })}>
               {p.label}
             </FilterOption>
           ))}
@@ -84,9 +95,9 @@ export default function ProductIndex({ products, meta, filters, category }: Prop
         <Zap size={16} className="fill-sale text-sale" /> {t('nav.flashSale')}
       </label>
       {hasFilters && (
-        <button type="button" onClick={() => router.get(path('/products'))} className="text-sm font-semibold text-sale hover:underline">
+        <Link href={path('/products')} className="text-sm font-semibold text-sale hover:underline">
           {t('catalog.clearFilters')}
-        </button>
+        </Link>
       )}
     </div>
   )
@@ -96,8 +107,40 @@ export default function ProductIndex({ products, meta, filters, category }: Prop
       <Seo
         title={title}
         description={category?.description || t('home.metaDescription')}
-        alternates={category ? { vi: `/vi/products?category=${category.slugs.vi}`, en: `/en/products?category=${category.slugs.en}` } : undefined}
-        noindex={Boolean(filters.q)}
+        alternates={alternates}
+        noindex={filtered}
+        jsonLd={
+          category
+            ? [
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'CollectionPage',
+                  'name': category.name,
+                  'description': category.description,
+                  'url': `${baseUrl}${alternates[locale]}`,
+                },
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'BreadcrumbList',
+                  'itemListElement': [
+                    { '@type': 'ListItem', 'position': 1, 'name': t('common.home'), 'item': `${baseUrl}${path('/')}` },
+                    { '@type': 'ListItem', 'position': 2, 'name': t('common.products'), 'item': `${baseUrl}${path('/products')}` },
+                    { '@type': 'ListItem', 'position': 3, 'name': category.name, 'item': `${baseUrl}${alternates[locale]}` },
+                  ],
+                },
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'ItemList',
+                  'itemListElement': products.map((p, i) => ({
+                    '@type': 'ListItem',
+                    'position': i + 1,
+                    'url': `${baseUrl}${path(`/products/${p.slug}`)}`,
+                    'name': p.name,
+                  })),
+                },
+              ]
+            : undefined
+        }
       />
       <div className="container-page">
         <Breadcrumbs items={[{ label: t('common.home'), href: path('/') }, { label: t('common.products'), href: category || hasFilters ? path('/products') : undefined }, ...(category ? [{ label: category.name }] : [])]} />
@@ -109,17 +152,17 @@ export default function ProductIndex({ products, meta, filters, category }: Prop
             </span>
           )}
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{heading}</h1>
             <p className="mt-1 text-sm text-slate-500">{category?.description || t('catalog.count', { count: meta.total })}</p>
           </div>
         </div>
 
         <div className="scrollbar-none -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 lg:hidden">
-          <Chip active={!filters.category} onClick={() => apply({ category: null })}>
+          <Chip active={!filters.category} href={catalogHref({ category: null })}>
             {t('catalog.all')}
           </Chip>
           {categories.map((c) => (
-            <Chip key={c.id} active={filters.category === c.slug} onClick={() => apply({ category: c.slug })}>
+            <Chip key={c.id} active={filters.category === c.slug} href={catalogHref({ category: c.slug })}>
               {c.name}
             </Chip>
           ))}
@@ -159,9 +202,9 @@ export default function ProductIndex({ products, meta, filters, category }: Prop
                 title={t('catalog.empty')}
                 text={t('catalog.emptyHint')}
                 action={
-                  <button type="button" onClick={() => router.get(path('/products'))} className="btn-primary">
+                  <Link href={path('/products')} className="btn-primary">
                     {t('catalog.clearFilters')}
-                  </button>
+                  </Link>
                 }
               />
             )}
@@ -178,26 +221,28 @@ export default function ProductIndex({ products, meta, filters, category }: Prop
   )
 }
 
-function FilterOption(props: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function FilterOption(props: { active: boolean; href: string; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={props.onClick}
+    <Link
+      href={props.href}
+      preserveScroll
+      preserveState
       className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm transition ${props.active ? 'bg-primary-50 font-semibold text-primary' : 'text-slate-600 hover:bg-mist'}`}
     >
       {props.children}
-    </button>
+    </Link>
   )
 }
 
-function Chip(props: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip(props: { active: boolean; href: string; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={props.onClick}
+    <Link
+      href={props.href}
+      preserveScroll
+      preserveState
       className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition ${props.active ? 'border-primary bg-primary text-white' : 'border-slate-200 bg-white text-ink'}`}
     >
       {props.children}
-    </button>
+    </Link>
   )
 }

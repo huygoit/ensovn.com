@@ -2,8 +2,10 @@ import AdminLayout from '~/layouts/admin'
 import { Badge, DateText, PageHeader, Pager, SearchForm, SelectFilter } from '~/components/admin/ui'
 
 import { router } from '@inertiajs/react'
+import { Ban, Check, Phone, Sparkles } from 'lucide-react'
 
 const LEAD_STATUS: Record<string, string> = { new: 'Mới', contacted: 'Đã liên hệ', done: 'Hoàn tất', spam: 'Spam' }
+const LEAD_ICON = { new: Sparkles, contacted: Phone, done: Check, spam: Ban }
 
 type Meta = { currentPage: number; lastPage: number; total: number }
 
@@ -31,11 +33,14 @@ export default function LeadsIndex({ leads, meta, filters }: { leads: { id: numb
             </p>
             {l.message && <p className="mt-2 text-sm">{l.message}</p>}
             <div className="mt-3 flex gap-1">
-              {Object.entries(LEAD_STATUS).map(([value, label]) => (
-                <button key={value} type="button" onClick={() => router.put(`/admin/leads/${l.id}`, { status: value }, { preserveScroll: true })} className={`rounded-full px-3 py-1 text-xs font-medium ${l.status === value ? 'bg-primary text-white' : 'bg-mist text-slate-600 hover:bg-primary-50'}`}>
-                  {label}
-                </button>
-              ))}
+              {Object.entries(LEAD_STATUS).map(([value, label]) => {
+                const Icon = LEAD_ICON[value as keyof typeof LEAD_ICON]
+                return (
+                  <button key={value} type="button" onClick={() => router.put(`/admin/leads/${l.id}`, { status: value }, { preserveScroll: true })} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${l.status === value ? 'bg-primary text-white' : 'bg-mist text-slate-600 hover:bg-primary-50'}`}>
+                    <Icon size={12} /> {label}
+                  </button>
+                )
+              })}
             </div>
           </div>
         ))}

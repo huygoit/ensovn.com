@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { router, useForm } from '@inertiajs/react'
+import { Pencil, Save, Shield, ShieldOff, UserPlus, X } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { Badge, Card, PageHeader, Table, Td, TextInput } from '~/components/admin/ui'
 
@@ -27,8 +28,8 @@ export default function StaffIndex({ staff, self }: { staff: Staff[]; self: { id
                 </Td>
                 <Td>{s.twoFactor ? <span className="text-accent-dark">2FA</span> : <span className="text-slate-400">Chưa bật 2FA</span>}</Td>
                 <Td>
-                  <button type="button" onClick={() => setEditing(editing === s.id ? null : s.id)} className="text-sm font-medium text-primary hover:underline">
-                    Sửa
+                  <button type="button" onClick={() => setEditing(editing === s.id ? null : s.id)} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                    <Pencil size={14} /> Sửa
                   </button>
                 </Td>
               </tr>
@@ -55,7 +56,7 @@ export default function StaffIndex({ staff, self }: { staff: Staff[]; self: { id
                 <option value="admin">Quản trị</option>
               </select>
               <button type="submit" disabled={form.processing} className="btn-primary w-full">
-                Thêm
+                <UserPlus size={16} /> Thêm
               </button>
             </form>
           </Card>
@@ -66,7 +67,7 @@ export default function StaffIndex({ staff, self }: { staff: Staff[]; self: { id
               <DisableTwoFactor />
             ) : (
               <a href="/admin/account/2fa" className="btn-outline btn-sm">
-                Bật xác thực 2 lớp
+                <Shield size={15} /> Bật xác thực 2 lớp
               </a>
             )}
           </Card>
@@ -103,10 +104,10 @@ function EditStaff({ staff, onClose }: { staff: Staff; onClose: () => void }) {
         </label>
         <div className="flex gap-2 sm:col-span-2">
           <button type="submit" disabled={form.processing} className="btn-primary btn-sm">
-            Lưu
+            <Save size={15} /> Lưu
           </button>
           <button type="button" onClick={onClose} className="btn-ghost btn-sm">
-            Huỷ
+            <X size={15} /> Huỷ
           </button>
         </div>
       </form>
@@ -126,7 +127,7 @@ function DisableTwoFactor() {
     >
       <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} placeholder="Mã 6 số" className="input h-10" aria-label="Mã xác thực" required />
       <button type="submit" className="btn-outline btn-sm shrink-0">
-        Tắt 2FA
+        <ShieldOff size={15} /> Tắt 2FA
       </button>
     </form>
   )

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { router } from '@inertiajs/react'
+import { ClipboardCheck, Save, X } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
-import { Badge, DateText, PageHeader, Pager, SearchForm, SelectFilter } from '~/components/admin/ui'
+import { Badge, DateText, MoneyInput, PageHeader, Pager, SearchForm, SelectFilter } from '~/components/admin/ui'
 
 const RETURN_STATUS: Record<string, string> = { pending: 'Chờ xử lý', approved: 'Chấp nhận', rejected: 'Từ chối', refunded: 'Đã hoàn tiền' }
 
@@ -51,7 +52,7 @@ function ReturnCard({ item }: { item: { id: number; orderCode: string; reason: s
         </div>
       )}
       <button type="button" onClick={() => setOpen(!open)} className="btn-outline btn-sm mt-3">
-        Xử lý
+        {open ? <X size={15} /> : <ClipboardCheck size={15} />} {open ? 'Đóng' : 'Xử lý'}
       </button>
       {open && (
         <form
@@ -62,13 +63,13 @@ function ReturnCard({ item }: { item: { id: number; orderCode: string; reason: s
           className="mt-3 grid gap-3 sm:grid-cols-2"
         >
           <SelectFilter name="status" value={item.status} options={Object.entries(RETURN_STATUS).map(([value, label]) => ({ value, label }))} />
-          <input name="refundAmount" type="number" defaultValue={item.refundAmount ?? ''} placeholder="Số tiền hoàn (đ)" className="input h-10" />
+          <MoneyInput name="refundAmount" defaultValue={item.refundAmount ?? ''} placeholder="Số tiền hoàn (đ)" className="h-10" />
           <textarea name="adminNote" rows={2} placeholder="Ghi chú nội bộ" className="input sm:col-span-2" />
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" name="restock" value="1" className="size-4 accent-primary" /> Hoàn hàng về kho (khi chấp nhận)
           </label>
           <button type="submit" className="btn-primary btn-sm w-fit">
-            Lưu
+            <Save size={15} /> Lưu
           </button>
         </form>
       )}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
-import { Card, CheckInput, LangTabs, PageHeader, ResourceForm, TextInput } from '~/components/admin/ui'
+import { Card, CheckInput, LangTabs, MoneyInput, PageHeader, ResourceForm, TextInput } from '~/components/admin/ui'
 import { formatPrice } from '~/lib/format'
 
 type Lang = { vi: string; en: string }
@@ -45,7 +45,7 @@ export default function FlashSaleForm({ sale, variants }: { sale: Sale | null; v
                         {item.soldCount ? ` · Đã bán ${item.soldCount}` : ''}
                       </p>
                     </div>
-                    <TextInput label="Giá sale" name={`items[${i}][salePrice]`} type="number" defaultValue={item.salePrice} required />
+                    <MoneyInput label="Giá sale (đ)" name={`items[${i}][salePrice]`} defaultValue={item.salePrice} required />
                     <TextInput label="Suất bán" name={`items[${i}][quantityLimit]`} type="number" defaultValue={item.quantityLimit} required />
                     <TextInput label="Tối đa/đơn" name={`items[${i}][perOrderLimit]`} type="number" defaultValue={item.perOrderLimit} required />
                     <button type="button" onClick={() => setItems(items.filter((_, j) => j !== i))} className="mb-0.5 rounded-lg p-2 text-slate-400 hover:text-sale" aria-label="Bỏ sản phẩm">

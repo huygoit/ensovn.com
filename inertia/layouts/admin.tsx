@@ -97,6 +97,14 @@ function groupActive(path: string, items: Item[]) {
   return items.some((item) => itemActive(path, item))
 }
 
+const GROUP_ICON: Record<string, ReactNode> = {
+  'Bán hàng': <ShoppingBag size={16} />,
+  'Sản phẩm': <Package size={16} />,
+  'Khuyến mãi': <Ticket size={16} />,
+  'Nội dung': <FileText size={16} />,
+  'Hệ thống': <Settings size={16} />,
+}
+
 /** Nhóm menu dạng dropdown; panel dùng fixed để không bị thanh menu cắt */
 function NavGroup({
   group,
@@ -167,8 +175,9 @@ function NavGroup({
         aria-haspopup="menu"
         aria-controls={open ? menuId : undefined}
         onClick={onToggle}
-        className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium ${active || open ? 'bg-primary text-white' : 'text-ink hover:bg-primary-50 hover:text-primary'}`}
+        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium ${active || open ? 'bg-primary text-white' : 'text-ink hover:bg-primary-50 hover:text-primary'}`}
       >
+        {GROUP_ICON[group.title]}
         {group.title}
         <ChevronDown size={14} className={`transition ${open ? 'rotate-180' : ''}`} />
       </button>

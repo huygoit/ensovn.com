@@ -49,7 +49,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        <FooterColumn title={t('footer.shop')} links={categories.map((c) => ({ label: c.name, href: path(`/products?category=${c.slug}`) }))} />
+        <FooterColumn title={t('footer.shop')} links={categories.map((c) => ({ label: c.name, href: path(`/products/${c.slug}`) }))} />
         <FooterColumn title={t('footer.support')} links={support} />
         <div>
           <FooterColumn title={t('footer.policies')} links={policies.map((p) => ({ label: p.title, href: path(`/pages/${p.slug}`) }))} />

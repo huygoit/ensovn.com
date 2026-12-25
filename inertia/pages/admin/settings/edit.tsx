@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
-import { Card, PageHeader, ResourceForm, TextInput } from '~/components/admin/ui'
+import { Card, MoneyInput, PageHeader, ResourceForm, TextInput } from '~/components/admin/ui'
 
 type Settings = {
   store: { companyName: string; taxCode: string; businessLicense: string; address: string; phone: string; email: string; workingHours: string; moitUrl: string }
@@ -38,8 +39,8 @@ export default function SettingsEdit({ settings, provinces }: { settings: Settin
           <Card className="space-y-4">
             <h2 className="font-bold">Vận chuyển</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextInput label="Phí mặc định (đ)" name="shipping.defaultFee" type="number" defaultValue={settings.shipping.defaultFee} required />
-              <TextInput label="Miễn phí từ (đ)" name="shipping.freeShippingThreshold" type="number" defaultValue={settings.shipping.freeShippingThreshold} required />
+              <MoneyInput label="Phí mặc định (đ)" name="shipping.defaultFee" defaultValue={settings.shipping.defaultFee} required />
+              <MoneyInput label="Miễn phí từ (đ)" name="shipping.freeShippingThreshold" defaultValue={settings.shipping.freeShippingThreshold} required />
             </div>
             <TextInput label="Thời gian giao dự kiến" name="shipping.estimatedDays" defaultValue={settings.shipping.estimatedDays} required hint='Ví dụ: "2-4"' />
             <div>
@@ -53,14 +54,16 @@ export default function SettingsEdit({ settings, provinces }: { settings: Settin
                       </option>
                     ))}
                   </select>
-                  <input name={`shipping[provinceFees][${code}]`} type="number" defaultValue={fee} className="input w-32" aria-label="Phí" />
-                  <button type="button" onClick={() => setFees(fees.filter((_, j) => j !== i))} className="text-sm text-sale">
-                    Xoá
+                  <div className="w-36">
+                    <MoneyInput name={`shipping.provinceFees.p${code}`} defaultValue={fee} className="w-36" placeholder="Phí" />
+                  </div>
+                  <button type="button" onClick={() => setFees(fees.filter((_, j) => j !== i))} className="inline-flex items-center gap-1 text-sm text-sale">
+                    <Trash2 size={14} /> Xoá
                   </button>
                 </div>
               ))}
               <button type="button" onClick={() => setFees([...fees, [String(provinces[0].code), settings.shipping.defaultFee]])} className="btn-outline btn-sm mt-1">
-                Thêm tỉnh
+                <Plus size={15} /> Thêm tỉnh
               </button>
             </div>
           </Card>
@@ -68,7 +71,7 @@ export default function SettingsEdit({ settings, provinces }: { settings: Settin
           <Card className="space-y-4">
             <h2 className="font-bold">Thanh toán và đổi trả</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextInput label="COD tối đa (đ)" name="checkout.codMaxAmount" type="number" defaultValue={settings.checkout.codMaxAmount} required hint="Đơn vượt mức phải thanh toán trước" />
+              <MoneyInput label="COD tối đa (đ)" name="checkout.codMaxAmount" defaultValue={settings.checkout.codMaxAmount} required hint="Đơn vượt mức phải thanh toán trước" />
               <TextInput label="Số lần giao thất bại khoá COD" name="checkout.codFailedDeliveryLimit" type="number" defaultValue={settings.checkout.codFailedDeliveryLimit} required />
               <TextInput label="Hạn thanh toán VNPay (phút)" name="checkout.paymentTimeoutMinutes" type="number" defaultValue={settings.checkout.paymentTimeoutMinutes} required />
               <TextInput label="Thời hạn đổi trả (ngày)" name="checkout.returnWindowDays" type="number" defaultValue={settings.checkout.returnWindowDays} required />

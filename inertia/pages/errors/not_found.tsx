@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react'
+import { Link } from '@inertiajs/react'
 import { SearchX } from 'lucide-react'
 import StoreLayout from '~/layouts/store'
+import Seo from '~/components/seo'
 import { useI18n } from '~/hooks/use_i18n'
 
 export default function NotFound() {
@@ -8,7 +9,7 @@ export default function NotFound() {
 
   return (
     <StoreLayout>
-      <Head title="404" />
+      <Seo title={t('errors.notFoundTitle')} noindex />
       <section className="mx-auto max-w-xl px-4 py-20 text-center">
         <span className="mx-auto mb-5 flex size-20 items-center justify-center rounded-full bg-primary-50 text-primary">
           <SearchX size={38} />

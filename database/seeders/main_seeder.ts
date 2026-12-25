@@ -138,7 +138,10 @@ export default class MainSeeder extends BaseSeeder {
       const category = await Category.create({
         name: { vi: s.vi, en: s.en },
         slug: { vi: s.slugVi, en: s.slugEn },
-        description: { vi: `Khử mùi tự nhiên cho ${s.placeVi}`, en: `Natural odor removal for your ${s.placeEn}` },
+        description: {
+          vi: `Hạt khử mùi Enso cho ${s.placeVi}: khoáng chất tự nhiên, không hương liệu, loại bỏ mùi thay vì che mùi, dùng đến 12 tháng.`,
+          en: `Enso deodorizer for your ${s.placeEn}: natural minerals, fragrance-free, removes odors instead of masking them, lasts up to 12 months.`,
+        },
         icon: s.icon,
         sortOrder: index,
       })
@@ -192,7 +195,10 @@ export default class MainSeeder extends BaseSeeder {
     const comboCategory = await Category.create({
       name: { vi: 'Combo tiết kiệm', en: 'Value bundles' },
       slug: { vi: 'combo-tiet-kiem', en: 'value-bundles' },
-      description: { vi: 'Bộ sản phẩm cho nhiều không gian', en: 'Bundles for multiple spaces' },
+      description: {
+        vi: 'Combo hạt khử mùi Enso cho nhiều không gian, tiết kiệm hơn mua lẻ, vẫn không hương liệu.',
+        en: 'Enso deodorizer bundles for several spaces, better value than buying separately, still fragrance-free.',
+      },
       icon: 'package',
       sortOrder: 10,
     })
@@ -219,6 +225,11 @@ export default class MainSeeder extends BaseSeeder {
           en: `This bundle includes:\n\n${c.parts.map((k) => `- ${products[k].name.en}`).join('\n')}\n\nEach product is designed for its own space for the best odor removal.`,
         },
         specs: SPECS,
+        metaTitle: { vi: `${c.vi} tiết kiệm`, en: `${c.en}, better value` },
+        metaDescription: {
+          vi: `${c.vi} Enso gồm ${c.parts.length} sản phẩm khử mùi tự nhiên, tiết kiệm hơn mua lẻ, không hương liệu.`,
+          en: `${c.en} includes ${c.parts.length} natural Enso deodorizers and costs less than buying separately.`,
+        },
         dryIntervalDays: 30,
         lifetimeDays: 365,
         isFeatured: true,
@@ -303,7 +314,7 @@ export default class MainSeeder extends BaseSeeder {
           en: 'Safe near food. One pack lasts up to 12 months.',
         },
         ctaLabel: { vi: 'Mua cho tủ lạnh', en: 'Shop for fridge' },
-        linkUrl: '/products?category=fridge',
+        linkUrl: '/products/fridge',
         sortOrder: 1,
       },
       {
@@ -314,7 +325,7 @@ export default class MainSeeder extends BaseSeeder {
           en: 'Removes smoke and damp odors without the headaches of air fresheners.',
         },
         ctaLabel: { vi: 'Mua cho xe hơi', en: 'Shop for car' },
-        linkUrl: '/products?category=car',
+        linkUrl: '/products/car',
         sortOrder: 2,
       },
     ])

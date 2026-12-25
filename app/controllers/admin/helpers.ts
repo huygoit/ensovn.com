@@ -5,6 +5,8 @@ import type { BaseModel } from '@adonisjs/lucid/orm'
 import type { Translatable } from '#database/json_column'
 import { slugify, tr } from '#services/i18n_helpers'
 import SlugRedirect from '#models/slug_redirect'
+import Category from '#models/category'
+import Product from '#models/product'
 import NavigationService from '#services/navigation_service'
 import AuditService from '#services/audit_service'
 
@@ -49,6 +51,29 @@ export async function uniqueSlug(model: Model, text: string, column = 'slug', lo
     const query = (model as any).query().whereRaw(`${column}->>? = ?`, [locale, candidate])
     if (ignoreId) query.whereNot('id', ignoreId)
     if (!(await query.first())) return candidate
+  }
+  return `${base}-${Date.now()}`
+}
+
+/**
+ * Danh mục và sản phẩm dùng chung /products/:slug nên slug không được trùng nhau
+ */
+export async function catalogSlugTaken(slug: string, locale: string, ignore?: { productId?: number; categoryId?: number }) {
+  const productQuery = Product.query().whereRaw('slug->>? = ?', [locale, slug])
+  if (ignore?.productId) productQuery.whereNot('id', ignore.productId)
+  if (await productQuery.first()) return true
+
+  const categoryQuery = Category.query().whereRaw('slug->>? = ?', [locale, slug])
+  if (ignore?.categoryId) categoryQuery.whereNot('id', ignore.categoryId)
+  return Boolean(await categoryQuery.first())
+}
+
+export async function uniqueCatalogSlug(text: string, locale: string, ignore?: { productId?: number; categoryId?: number }) {
+  const base = slugify(text) || 'muc'
+  if (!(await catalogSlugTaken(base, locale, ignore))) return base
+  for (let i = 2; i < 100; i++) {
+    const candidate = `${base}-${i}`
+    if (!(await catalogSlugTaken(candidate, locale, ignore))) return candidate
   }
   return `${base}-${Date.now()}`
 }

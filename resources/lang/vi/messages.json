@@ -62,6 +62,7 @@
   },
   "home": {
     "title": "Chỉ có không khí trong lành",
+    "seoTitle": "Hạt khử mùi tự nhiên, không hương liệu",
     "metaDescription": "Hạt khử mùi tự nhiên, không hương liệu cho tủ lạnh, nhà bếp, tủ quần áo, giày, tủ giày và xe hơi. Loại bỏ mùi thay vì che mùi.",
     "shopBySpace": "Mua theo không gian",
     "shopBySpaceSub": "Mỗi không gian một sản phẩm chuyên dụng để khử mùi hiệu quả nhất",
@@ -107,6 +108,7 @@
   },
   "catalog": {
     "title": "Sản phẩm",
+    "categoryTitle": "Hạt khử mùi {name}",
     "searchResults": "Kết quả cho \"{q}\"",
     "count": "{count} sản phẩm",
     "sort": "Sắp xếp",
@@ -399,6 +401,7 @@
     "dealerSub": "Hợp tác phân phối sản phẩm khử mùi tự nhiên với chiết khấu hấp dẫn và hỗ trợ marketing.",
     "dealerBenefits": "Chiết khấu theo sản lượng|Hỗ trợ trưng bày và tài liệu bán hàng|Sản phẩm tự nhiên, dễ giới thiệu|Đổi trả hàng lỗi nhanh chóng",
     "businessCta": "Yêu cầu tư vấn",
+    "businessSub": "Giải pháp xử lý mùi và khí thải cho doanh nghiệp, khách sạn, văn phòng và tàu cá. Enso khảo sát và đề xuất phương án phù hợp.",
     "leadName": "Họ và tên",
     "leadCompany": "Tên cửa hàng / công ty",
     "leadMessage": "Lời nhắn",
@@ -407,6 +410,7 @@
     "blogSub": "Mẹo giữ nhà cửa, tủ lạnh và xe hơi luôn trong lành",
     "readMore": "Đọc tiếp",
     "faqTitle": "Câu hỏi thường gặp",
+    "faqSub": "Giải đáp cách dùng hạt khử mùi Enso, giao hàng, thanh toán và đổi trả",
     "faqGroups": {
       "general": "Chung",
       "usage": "Sử dụng",

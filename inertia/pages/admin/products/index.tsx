@@ -1,6 +1,7 @@
-import { Link } from '@inertiajs/react'
+import { Link, router } from '@inertiajs/react'
+import { Copy } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
-import { Badge, EditLink, EmptyRow, Money, NewButton, PageHeader, Pager, SearchForm, Table, Td } from '~/components/admin/ui'
+import { Badge, EditLink, EmptyRow, Money, NewButton, PageHeader, Pager, RowActions, SearchForm, Table, Td } from '~/components/admin/ui'
 
 type Row = { id: number; name: string; slug: string; type: string; isActive: boolean; category: string | null; price: number; stock: number | null; soldCount: number }
 
@@ -33,7 +34,16 @@ export default function ProductsIndex({ products, meta }: { products: Row[]; met
               <Badge status={p.isActive ? 'active' : 'inactive'} label={p.isActive ? 'Đang bán' : 'Ẩn'} />
             </Td>
             <Td>
-              <EditLink href={`/admin/products/${p.id}/edit`} />
+              <RowActions>
+                <button
+                  type="button"
+                  onClick={() => window.confirm('Nhân bản sản phẩm này? Bản sao sẽ ẩn, tồn kho 0.') && router.post(`/admin/products/${p.id}/clone`)}
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-ink"
+                >
+                  <Copy size={14} /> Nhân bản
+                </button>
+                <EditLink href={`/admin/products/${p.id}/edit`} />
+              </RowActions>
             </Td>
           </tr>
         ))}

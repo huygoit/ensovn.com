@@ -44,7 +44,9 @@ export default class HomeController {
         .map((p) => cards.find((c) => c.id === p.id)!)
 
     return inertia.render('home', {
-      banners: banners.map((b) => presentBanner(b, locale)),
+      banners: await Promise.all(
+        banners.map(async (b) => ({ ...presentBanner(b, locale), linkUrl: await CatalogService.localizePath(b.linkUrl, locale) }))
+      ),
       flashSale,
       featured: byField('sortOrder').filter((c) => singles.find((p) => p.id === c.id)?.isFeatured),
       bestSelling: byField('soldCount'),

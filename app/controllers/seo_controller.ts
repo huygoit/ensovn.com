@@ -31,7 +31,7 @@ export default class SeoController {
       add('/products/', p.slug, p.updatedAt?.toISODate())
       add('/guide/', p.slug, p.updatedAt?.toISODate())
     }
-    for (const c of categories) add('/products?category=', c.slug)
+    for (const c of categories) add('/products/', c.slug, c.updatedAt?.toISODate())
     for (const p of pages) add('/pages/', p.slug, p.updatedAt?.toISODate())
     for (const p of posts) add('/blog/', p.slug, p.updatedAt?.toISODate())
 

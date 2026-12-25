@@ -101,7 +101,7 @@ export default function Header() {
             {categories.map((c) => (
               <Link
                 key={c.id}
-                href={path(`/products?category=${c.slug}`)}
+                href={path(`/products/${c.slug}`)}
                 className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-ink hover:bg-primary-50 hover:text-primary"
               >
                 <CategoryIcon name={c.icon} size={16} className="hidden text-primary 2xl:block" />
@@ -130,7 +130,7 @@ export default function Header() {
           <p className="px-3 pt-4 pb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">{t('home.shopBySpace')}</p>
           <div className="grid grid-cols-2 gap-2 px-1">
             {categories.map((c) => (
-              <Link key={c.id} href={path(`/products?category=${c.slug}`)} className="flex items-center gap-2 rounded-xl bg-mist px-3 py-3 text-sm font-medium text-ink">
+              <Link key={c.id} href={path(`/products/${c.slug}`)} className="flex items-center gap-2 rounded-xl bg-mist px-3 py-3 text-sm font-medium text-ink">
                 <CategoryIcon name={c.icon} size={18} className="text-primary" />
                 {c.name}
               </Link>

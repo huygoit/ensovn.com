@@ -1,7 +1,7 @@
-import { type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link, router, useForm, usePage } from '@inertiajs/react'
-import { ChevronLeft, ChevronRight, Plus, Search, Trash2 } from 'lucide-react'
-import { formatPrice } from '~/lib/format'
+import { ArrowLeft, ChevronLeft, ChevronRight, Filter, Languages, Pencil, Plus, Save, Search, Trash2 } from 'lucide-react'
+import { formatMoneyInput, formatPrice, moneyDigits } from '~/lib/format'
 
 /**
  * Bộ component dùng chung cho trang quản trị. Admin chỉ dùng tiếng Việt
@@ -101,7 +101,7 @@ export function SearchForm({ placeholder = 'Tìm kiếm...', extra }: { placehol
       </div>
       {extra}
       <button type="submit" className="btn-outline h-10 px-4">
-        Lọc
+        <Filter size={16} /> Lọc
       </button>
     </form>
   )
@@ -198,8 +198,8 @@ export function RowActions({ children }: { children: ReactNode }) {
 
 export function EditLink({ href }: { href: string }) {
   return (
-    <Link href={href} className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-primary-50">
-      Sửa
+    <Link href={href} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-primary-50">
+      <Pencil size={14} /> Sửa
     </Link>
   )
 }
@@ -213,14 +213,38 @@ export function ResourceForm({
   children,
   destroy,
   back,
+  stickyActions = false,
 }: {
   action: string
   method?: 'post' | 'put'
   children: ReactNode
   destroy?: string
   back?: string
+  stickyActions?: boolean
 }) {
   const form = useForm({})
+  const actions = (
+    <>
+      <button type="submit" disabled={form.processing} className="btn-primary">
+        <Save size={16} /> {form.processing ? 'Đang lưu...' : 'Lưu'}
+      </button>
+      {back && (
+        <Link href={back} className="btn-ghost">
+          <ArrowLeft size={16} /> Quay lại
+        </Link>
+      )}
+      {destroy && (
+        <button
+          type="button"
+          onClick={() => window.confirm('Xoá vĩnh viễn?') && router.delete(destroy)}
+          className="btn-ghost ml-auto text-sale hover:bg-rose-50"
+        >
+          <Trash2 size={16} /> Xoá
+        </button>
+      )}
+    </>
+  )
+
   return (
     <form
       onSubmit={(e) => {
@@ -229,28 +253,16 @@ export function ResourceForm({
         form.transform(() => data)
         method === 'put' ? form.put(action) : form.post(action)
       }}
-      className="space-y-5"
+      className={stickyActions ? 'space-y-5 pb-24' : 'space-y-5'}
     >
       {children}
-      <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-        <button type="submit" disabled={form.processing} className="btn-primary">
-          {form.processing ? 'Đang lưu...' : 'Lưu'}
-        </button>
-        {back && (
-          <Link href={back} className="btn-ghost">
-            Quay lại
-          </Link>
-        )}
-        {destroy && (
-          <button
-            type="button"
-            onClick={() => window.confirm('Xoá vĩnh viễn?') && router.delete(destroy)}
-            className="btn-ghost ml-auto text-sale hover:bg-rose-50"
-          >
-            <Trash2 size={16} /> Xoá
-          </button>
-        )}
-      </div>
+      {stickyActions ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-2">{actions}</div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">{actions}</div>
+      )}
     </form>
   )
 }
@@ -283,9 +295,9 @@ export function LangTabs({ children }: { children: (lang: 'vi' | 'en') => ReactN
               e.currentTarget.parentElement?.querySelectorAll('a').forEach((a) => a.classList.remove('bg-white', 'text-primary', 'shadow-sm'))
               e.currentTarget.classList.add('bg-white', 'text-primary', 'shadow-sm')
             }}
-            className={`rounded-full px-4 py-1.5 ${lang === l ? 'bg-white text-primary shadow-sm' : 'text-slate-500'}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 ${lang === l ? 'bg-white text-primary shadow-sm' : 'text-slate-500'}`}
           >
-            {l === 'vi' ? 'Tiếng Việt' : 'English'}
+            <Languages size={14} /> {l === 'vi' ? 'Tiếng Việt' : 'English'}
           </a>
         ))}
       </div>
@@ -294,6 +306,85 @@ export function LangTabs({ children }: { children: (lang: 'vi' | 'en') => ReactN
           {children(l)}
         </div>
       ))}
+    </div>
+  )
+}
+
+/**
+ * Ô nhập tiền VND, hiện dấu chấm hàng nghìn. Trường ẩn gửi số nguyên lên máy chủ.
+ */
+export function MoneyInput({
+  label,
+  name,
+  defaultValue,
+  required,
+  hint,
+  className,
+  placeholder,
+}: {
+  label?: string
+  name: string
+  defaultValue?: string | number | null
+  required?: boolean
+  hint?: string
+  className?: string
+  placeholder?: string
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [display, setDisplay] = useState(() => formatMoneyInput(defaultValue))
+
+  const onChange = (value: string, caret: number) => {
+    const digitsBefore = moneyDigits(value.slice(0, caret)).length
+    const next = formatMoneyInput(value)
+    setDisplay(next)
+    requestAnimationFrame(() => {
+      const el = inputRef.current
+      if (!el) return
+      let seen = 0
+      let pos = 0
+      while (pos < next.length && seen < digitsBefore) {
+        if (/\d/.test(next[pos])) seen++
+        pos++
+      }
+      el.setSelectionRange(pos, pos)
+    })
+  }
+
+  const field = (
+    <>
+      <input type="hidden" name={name} value={moneyDigits(display)} />
+      <input
+        ref={inputRef}
+        id={name}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        required={required}
+        placeholder={placeholder}
+        value={display}
+        onChange={(e) => onChange(e.target.value, e.target.selectionStart ?? e.target.value.length)}
+        className={`input tabular-nums ${className ?? ''}`}
+      />
+    </>
+  )
+
+  if (!label) {
+    return (
+      <div>
+        {field}
+        <FieldError name={name} />
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <label className="label" htmlFor={name}>
+        {label}
+      </label>
+      {field}
+      {hint && <p className="mt-1 text-[13px] text-slate-500">{hint}</p>}
+      <FieldError name={name} />
     </div>
   )
 }

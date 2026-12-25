@@ -13,6 +13,7 @@ export default function FaqPage({ faqs }: { faqs: Faq[] }) {
     <StoreLayout>
       <Seo
         title={t('pages.faqTitle')}
+        description={t('pages.faqSub')}
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'FAQPage',

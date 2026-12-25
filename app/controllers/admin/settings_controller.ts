@@ -15,6 +15,10 @@ export default class AdminSettingsController {
 
   async update(ctx: HttpContext) {
     const data = await ctx.request.validateUsing(settingsValidator)
+    // Mã tỉnh toàn số bị parse thành mảng nên form gửi tiền tố p
+    data.shipping.provinceFees = Object.fromEntries(
+      Object.entries(data.shipping.provinceFees ?? {}).map(([code, fee]) => [code.replace(/^p/, ''), fee])
+    )
     for (const key of ['store', 'shipping', 'checkout', 'social', 'analytics', 'notifications'] as const) {
       await SettingsService.set(key, data[key] as never)
     }

@@ -38,6 +38,12 @@ const routes = {
     tokens: [[0,"admin"],[0,"products"]],
     types: placeholder as Registry['products.store']['types'],
   },
+  'products.clone': {
+    methods: ["POST"],
+    pattern: '/admin/products/:id/clone',
+    tokens: [[0,"admin"],[0,"products"],[1,"id"],[0,"clone"]],
+    types: placeholder as Registry['products.clone']['types'],
+  },
   'admin.products.edit': {
     methods: ["GET","HEAD"],
     pattern: '/admin/products/:id/edit',

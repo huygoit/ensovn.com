@@ -21,7 +21,12 @@ export default class ContentController {
     const page = await this.findBySlug(Page, params.slug, locale)
     if (!page) return this.redirectOrNotFound('page', params.slug, locale, 'pages', response)
     return inertia.render('content/page', {
-      page: { title: tr(page.title, locale), html: renderMarkdown(tr(page.content, locale)), metaDescription: tr(page.metaDescription, locale), updatedAt: (page.updatedAt ?? page.createdAt).toISO()! },
+      page: {
+        title: tr(page.title, locale),
+        html: renderMarkdown(tr(page.content, locale)),
+        metaDescription: tr(page.metaDescription, locale) || plainExcerpt(tr(page.content, locale)),
+        updatedAt: (page.updatedAt ?? page.createdAt).toISO()!,
+      },
       alternates: { vi: `/vi/pages/${page.slug.vi}`, en: `/en/pages/${page.slug.en}` },
     })
   }
@@ -68,10 +73,18 @@ export default class ContentController {
   /**
    * Trang hướng dẫn chi tiết của từng sản phẩm, đích đến của mã QR in trên bao bì
    */
-  async guide({ params, i18n, inertia }: HttpContext) {
+  async guide({ params, i18n, inertia, response }: HttpContext) {
     const locale = i18n.locale
     const product = await CatalogService.findBySlug(params.slug, locale)
-    if (!product) return notFound()
+    if (!product) {
+      const other = locale === 'vi' ? 'en' : 'vi'
+      const found = await CatalogService.cardQuery().whereRaw('slug->>? = ?', [other, params.slug]).first()
+      if (found) return response.redirect().status(301).toPath(`/${locale}/guide/${tr(found.slug, locale)}`)
+      const redirect = await SlugRedirect.query().where('entity_type', 'product').where('old_slug', params.slug).orderBy('created_at', 'desc').first()
+      const renamed = redirect ? await CatalogService.cardQuery().where('id', redirect.entityId).first() : null
+      if (renamed) return response.redirect().status(301).toPath(`/${locale}/guide/${tr(renamed.slug, locale)}`)
+      return notFound()
+    }
     const [card] = await CatalogService.cards([product], locale)
     return inertia.render('content/guide', {
       product: card,
@@ -143,4 +156,10 @@ export default class ContentController {
     if (target) return response.redirect().status(301).toPath(`/${locale}/${prefix}/${tr(target.slug, locale)}`)
     return notFound()
   }
+}
+
+/** Cắt mô tả ngắn từ nội dung khi trang chưa có meta description */
+function plainExcerpt(text: string, max = 160) {
+  const plain = text.replace(/[#*_`\[\]]/g, ' ').replace(/\s+/g, ' ').trim()
+  return plain.length > max ? `${plain.slice(0, max - 1).trimEnd()}…` : plain
 }

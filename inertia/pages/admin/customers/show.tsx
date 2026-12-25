@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react'
 import { Link } from '@inertiajs/react'
+import { Ban, ShieldCheck } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
 import { Badge, Card, DateText, Money, PageHeader, Table, Td } from '~/components/admin/ui'
 
@@ -63,7 +64,7 @@ export default function CustomerShow({ customer }: { customer: Customer }) {
               onClick={() => router.put(`/admin/customers/${customer.id}`, { isBlocked: customer.isBlocked ? '0' : '1' })}
               className={`btn-sm mt-4 w-full ${customer.isBlocked ? 'btn-outline' : 'btn-primary bg-sale hover:bg-red-700'}`}
             >
-              {customer.isBlocked ? 'Bỏ chặn' : 'Chặn khách hàng'}
+              {customer.isBlocked ? <ShieldCheck size={15} /> : <Ban size={15} />} {customer.isBlocked ? 'Bỏ chặn' : 'Chặn khách hàng'}
             </button>
           </Card>
           <Card>

@@ -23,7 +23,7 @@ export default function BannerForm({ banner }: { banner: Banner | null }) {
             </LangTabs>
           </Card>
           <Card className="space-y-4">
-            <TextInput label="Liên kết khi bấm" name="linkUrl" defaultValue={banner?.linkUrl ?? ''} hint="Ví dụ: /products?category=tu-lanh" />
+            <TextInput label="Liên kết khi bấm" name="linkUrl" defaultValue={banner?.linkUrl ?? ''} hint="Ví dụ: /products/tu-lanh" />
             <input type="hidden" name="position" value="hero" />
             <TextInput label="Thứ tự" name="sortOrder" type="number" defaultValue={banner?.sortOrder ?? 0} />
             <div className="grid gap-4 sm:grid-cols-2">
