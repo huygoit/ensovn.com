@@ -1,42 +1,78 @@
 # =============================================================================
-# File tham số deploy VPS — copy thành deploy.properties rồi điền giá trị thật.
+# Tham số deploy VPS cho ensovn.com
+# Copy thành deploy.properties rồi điền giá trị thật.
 # KHÔNG commit file deploy.properties (có mật khẩu).
 # =============================================================================
 
 # --- Domain / SSL (Let's Encrypt) ---
-DOMAIN=chat.example.com
-SSL_EMAIL=admin@example.com
+DOMAIN=ensovn.com
+# Để trống nếu chưa dùng www. Nếu điền, DNS www cũng phải trỏ về VPS.
+WWW_DOMAIN=www.ensovn.com
+SSL_EMAIL=admin@ensovn.com
 # true = chạy certbot sau khi nginx sẵn sàng; false = chỉ HTTP (test nội bộ)
 ENABLE_SSL=true
 
 # --- Đường dẫn / process ---
-APP_DIR=/var/www/chatforhung
+APP_DIR=/var/www/ensovn
+# Ảnh upload giữ ngoài thư mục build để không mất khi deploy lại
+STORAGE_DIR=/var/lib/ensovn/storage
 # User chạy Node/PM2 (không dùng www-data — thiếu home → PM2/npm hay lỗi)
-APP_USER=chatforhung
-PM2_APP_NAME=chatforhung
+APP_USER=ensovn
+PM2_APP_NAME=ensovn
 # Thư mục chứa script deploy trên VPS (copy folder deploy/ lên đây)
-DEPLOY_DIR=/opt/chatforhung-deploy
+DEPLOY_DIR=/opt/ensovn-deploy
 
 # --- App AdonisJS ---
-APP_NAME=chat-moi-gioi
+APP_NAME=ensovn
 APP_PORT=3333
 # Listen localhost phía sau nginx
 APP_HOST=127.0.0.1
 NODE_ENV=production
 LOG_LEVEL=info
 SESSION_DRIVER=cookie
+LIMITER_STORE=database
+DRIVE_DISK=fs
 TZ=UTC
 # Để trống: setup-vps.sh / deploy-app.sh sẽ tự sinh bằng openssl
 APP_KEY=
-# Ví dụ: https://chat.example.com  (bắt buộc đúng domain khi bật SSL)
-APP_URL=https://chat.example.com
+# Bắt buộc đúng domain khi bật SSL
+APP_URL=https://ensovn.com
 
 # --- PostgreSQL ---
 DB_HOST=127.0.0.1
 DB_PORT=5432
-DB_USER=chatforhung
-DB_PASSWORD=IM2KJkG8VrMPNnfVpauMXyP4uxexhaRg
-DB_DATABASE=chatforhung
+DB_USER=ensovn
+DB_PASSWORD=DOI_MAT_KHAU_DB
+DB_DATABASE=ensovn
 
 # --- Node ---
 NODE_MAJOR=24
+
+# --- Email production ---
+MAIL_MAILER=smtp
+MAIL_FROM_NAME=Enso
+MAIL_FROM_ADDRESS=no-reply@ensovn.com
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USERNAME=
+SMTP_PASSWORD=
+
+# --- Đăng nhập Google (để trống thì ẩn nút) ---
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# --- VNPay ---
+# Sandbox: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+# Production: https://pay.vnpay.vn/vpcpay.html
+VNPAY_TMN_CODE=
+VNPAY_HASH_SECRET=
+VNPAY_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+
+# --- Cloudflare Turnstile (để trống thì tắt) ---
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# --- Seed lần đầu ---
+# true = chạy seeder sau migrate. Seeder KHÔNG chạy lại an toàn (tạo trùng danh mục/sản phẩm).
+# Chỉ bật lần đầu, rồi trả về false.
+RUN_SEED=false

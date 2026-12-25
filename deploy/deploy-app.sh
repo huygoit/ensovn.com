@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Deploy / cập nhật app sau khi đã git pull vào APP_DIR
-# - Tắt PM2 TRƯỚC khi build (tránh race: ace build xóa build/ → PM2 tự restart thiếu file)
+# Deploy / cập nhật Enso sau khi đã git pull vào APP_DIR
+# - Tắt PM2 TRƯỚC khi build (ace build xoá build/)
 # - npm ci + ace build
-# - Copy .env + JSON moderation (bắt buộc)
-# - Migration + PM2 start lại + healthcheck
+# - Giữ ảnh upload ở STORAGE_DIR
+# - Migration + cron jobs:run + PM2 start + healthcheck
 #
 # Cách dùng (trên VPS, sau khi pull code):
-#   sudo bash /opt/chatforhung-deploy/deploy-app.sh
+#   sudo bash /opt/ensovn-deploy/deploy-app.sh
 # =============================================================================
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
@@ -17,27 +17,20 @@ load_properties
 
 [[ -d "$APP_DIR" ]] || die "Chưa có thư mục $APP_DIR — pull code trước."
 [[ -f "$APP_DIR/package.json" ]] || die "Không thấy package.json trong $APP_DIR — git pull chưa đúng?"
+grep -q '"name": "ensovn"' "$APP_DIR/package.json" || die "package.json không phải app ensovn — kiểm tra APP_DIR."
 
 echo "==> Đồng bộ ownership ${APP_USER}"
 chown -R "${APP_USER}:${APP_USER}" "$APP_DIR"
 
 echo "==> Ghi .env production"
-# Giữ APP_KEY cũ nếu .env đã có và properties để trống
-if [[ -z "${APP_KEY:-}" && -f "${APP_DIR}/.env" ]]; then
-  EXISTING_KEY="$(grep -E '^APP_KEY=' "${APP_DIR}/.env" | head -1 | cut -d= -f2- || true)"
-  if [[ -n "$EXISTING_KEY" ]]; then
-    APP_KEY="$EXISTING_KEY"
-    echo "Giữ APP_KEY hiện có trong ${APP_DIR}/.env"
-  fi
-fi
+preserve_app_key_from_env "${APP_DIR}/.env"
 write_app_env "${APP_DIR}/.env"
 write_pm2_ecosystem
+warn_production_secrets
 
-# ---------------------------------------------------------------------------
-# QUAN TRỌNG: dừng PM2 trước khi build.
-# ace build xóa/ghi đè thư mục build/ — nếu PM2 còn chạy (cwd=build) sẽ crash,
-# rồi autorestart boot thiếu .env/JSON → ENOENT / Connection refused.
-# ---------------------------------------------------------------------------
+# Giữ file upload trước khi ace build xoá build/
+ensure_storage
+
 echo "==> Dừng PM2 trước khi build (tránh race build/)"
 if sudo -u "$APP_USER" -H pm2 describe "$PM2_APP_NAME" >/dev/null 2>&1; then
   sudo -u "$APP_USER" -H pm2 delete "$PM2_APP_NAME" || true
@@ -50,14 +43,12 @@ echo "==> npm ci (root project)"
 cd "$APP_DIR"
 sudo -u "$APP_USER" -H npm ci
 
-echo "==> Bổ sung khóa VAPID nếu thiếu (cần web-push sau npm ci)"
-write_app_env "${APP_DIR}/.env"
-
 echo "==> Build Adonis (node ace build)"
 sudo -u "$APP_USER" -H node ace build
 
 [[ -d "$APP_DIR/build" ]] || die "Build thất bại — không có thư mục build/"
 [[ -f "$APP_DIR/build/bin/server.js" ]] || die "Build thiếu build/bin/server.js"
+[[ -f "$APP_DIR/build/bin/console.js" ]] || die "Build thiếu build/bin/console.js"
 
 echo "==> npm ci --omit=dev trong build/"
 cd "$APP_DIR/build"
@@ -65,22 +56,21 @@ if [[ -f package.json ]]; then
   sudo -u "$APP_USER" -H npm ci --omit=dev
 fi
 
-echo "==> Copy .env + JSON moderation vào build/"
+echo "==> Copy .env vào build/ + gắn storage"
 cp -f "${APP_DIR}/.env" "${APP_DIR}/build/.env"
-mkdir -p "${APP_DIR}/build/app/modules/moderation"
+chmod 640 "${APP_DIR}/build/.env"
+chown "${APP_USER}:${APP_USER}" "${APP_DIR}/build/.env"
+link_build_storage
 
-for f in vietnamese_vocab.json streets.normalized.json; do
-  [[ -f "${APP_DIR}/app/modules/moderation/${f}" ]] || die "Thiếu source ${APP_DIR}/app/modules/moderation/${f}"
-done
+# LocationService đọc file này lúc boot — thiếu là app không lên
+if [[ ! -f "${APP_DIR}/build/database/data/provinces.json" ]]; then
+  [[ -f "${APP_DIR}/database/data/provinces.json" ]] || die "Thiếu database/data/provinces.json"
+  echo "==> Copy database/data/provinces.json vào build/"
+  mkdir -p "${APP_DIR}/build/database/data"
+  cp -f "${APP_DIR}/database/data/provinces.json" "${APP_DIR}/build/database/data/provinces.json"
+fi
+[[ -f "${APP_DIR}/build/database/data/provinces.json" ]] || die "Build thiếu database/data/provinces.json"
 
-cp -f "${APP_DIR}"/app/modules/moderation/*.json "${APP_DIR}/build/app/modules/moderation/"
-
-for f in vietnamese_vocab.json streets.normalized.json; do
-  [[ -f "${APP_DIR}/build/app/modules/moderation/${f}" ]] || die "Copy JSON thất bại: build/.../${f}"
-  echo "  OK ${f} ($(wc -c < "${APP_DIR}/build/app/modules/moderation/${f}") bytes)"
-done
-
-# Vite assets (metaFiles thường đã copy — kiểm tra lại)
 if [[ ! -f "${APP_DIR}/build/public/assets/.vite/manifest.json" ]]; then
   if [[ -f "${APP_DIR}/public/assets/.vite/manifest.json" ]]; then
     echo "==> Copy public/assets vào build/ (manifest thiếu sau build)"
@@ -92,10 +82,22 @@ if [[ ! -f "${APP_DIR}/build/public/assets/.vite/manifest.json" ]]; then
 fi
 
 chown -R "${APP_USER}:${APP_USER}" "${APP_DIR}/build"
+# Symlink storage phải giữ đích ngoài build/
+chown -h "${APP_USER}:${APP_USER}" "${APP_DIR}/build/storage"
+chown -R "${APP_USER}:${APP_USER}" "$STORAGE_DIR"
 
 echo "==> Migration"
-cd "$APP_DIR"
-sudo -u "$APP_USER" -H env NODE_ENV=production node ace migration:run --force
+cd "$APP_DIR/build"
+sudo -u "$APP_USER" -H env NODE_ENV=production node bin/console.js migration:run --force
+
+if [[ "${RUN_SEED}" == "true" ]]; then
+  echo "==> Seed dữ liệu mẫu (RUN_SEED=true)"
+  echo "    Seeder tạo admin mặc định và dữ liệu demo. Tắt RUN_SEED sau lần đầu."
+  sudo -u "$APP_USER" -H env NODE_ENV=production node bin/console.js db:seed
+fi
+
+echo "==> Cài cron việc định kỳ"
+install_jobs_cron
 
 echo "==> PM2 start (bản build đã đủ file)"
 sudo -u "$APP_USER" -H pm2 start "$APP_DIR/ecosystem.config.cjs"
@@ -120,8 +122,6 @@ if [[ "$ok" -ne 1 ]]; then
   die "Healthcheck thất bại — xem log PM2 phía trên."
 fi
 
-# Không ghi đè nginx ở đây: certbot đã sửa file SSL; render lại sẽ mất HTTPS.
-# Chỉ reload nếu nginx đang chạy (an toàn).
 if systemctl is-active --quiet nginx; then
   nginx -t && systemctl reload nginx
   echo "Đã reload nginx (không ghi đè conf SSL)."

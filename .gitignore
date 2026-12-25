@@ -9,6 +9,8 @@ tmp/*
 .env.local
 .env.production.local
 .env.development.local
+deploy/deploy.properties
+deploy/generated.env
 
 # Frontend assets compiled code
 public/assets
