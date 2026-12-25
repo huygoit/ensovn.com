@@ -1,0 +1,42 @@
+# =============================================================================
+# File tham số deploy VPS — copy thành deploy.properties rồi điền giá trị thật.
+# KHÔNG commit file deploy.properties (có mật khẩu).
+# =============================================================================
+
+# --- Domain / SSL (Let's Encrypt) ---
+DOMAIN=chat.example.com
+SSL_EMAIL=admin@example.com
+# true = chạy certbot sau khi nginx sẵn sàng; false = chỉ HTTP (test nội bộ)
+ENABLE_SSL=true
+
+# --- Đường dẫn / process ---
+APP_DIR=/var/www/chatforhung
+# User chạy Node/PM2 (không dùng www-data — thiếu home → PM2/npm hay lỗi)
+APP_USER=chatforhung
+PM2_APP_NAME=chatforhung
+# Thư mục chứa script deploy trên VPS (copy folder deploy/ lên đây)
+DEPLOY_DIR=/opt/chatforhung-deploy
+
+# --- App AdonisJS ---
+APP_NAME=chat-moi-gioi
+APP_PORT=3333
+# Listen localhost phía sau nginx
+APP_HOST=127.0.0.1
+NODE_ENV=production
+LOG_LEVEL=info
+SESSION_DRIVER=cookie
+TZ=UTC
+# Để trống: setup-vps.sh / deploy-app.sh sẽ tự sinh bằng openssl
+APP_KEY=
+# Ví dụ: https://chat.example.com  (bắt buộc đúng domain khi bật SSL)
+APP_URL=https://chat.example.com
+
+# --- PostgreSQL ---
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_USER=chatforhung
+DB_PASSWORD=IM2KJkG8VrMPNnfVpauMXyP4uxexhaRg
+DB_DATABASE=chatforhung
+
+# --- Node ---
+NODE_MAJOR=24
