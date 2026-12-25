@@ -81,6 +81,17 @@ if [[ ! -f "${APP_DIR}/build/public/assets/.vite/manifest.json" ]]; then
   fi
 fi
 
+# Inertia SSR đọc manifest này lúc boot production
+if [[ ! -f "${APP_DIR}/build/public/assets/server/.vite/manifest.json" ]]; then
+  if [[ -f "${APP_DIR}/public/assets/server/.vite/manifest.json" ]]; then
+    echo "==> Copy public/assets/server vào build/ (SSR manifest thiếu sau build)"
+    mkdir -p "${APP_DIR}/build/public/assets"
+    cp -a "${APP_DIR}/public/assets/server" "${APP_DIR}/build/public/assets/"
+  else
+    die "Thiếu SSR manifest public/assets/server/.vite/manifest.json — kiểm tra serverEntryPoints trong vite.config.ts"
+  fi
+fi
+
 chown -R "${APP_USER}:${APP_USER}" "${APP_DIR}/build"
 # Symlink storage phải giữ đích ngoài build/
 chown -h "${APP_USER}:${APP_USER}" "${APP_DIR}/build/storage"

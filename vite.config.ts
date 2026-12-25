@@ -7,7 +7,12 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    adonisjs({ entryPoints: ['inertia/app.tsx'], reload: ['resources/views/**/*.edge'] }),
+    adonisjs({
+      entryPoints: ['inertia/app.tsx'],
+      // Bắt buộc khi config/inertia.ts bật SSR — thiếu thì production không có manifest server
+      serverEntryPoints: ['inertia/ssr.tsx'],
+      reload: ['resources/views/**/*.edge'],
+    }),
   ],
 
   /**

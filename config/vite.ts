@@ -15,6 +15,11 @@ const viteBackendConfig = defineConfig({
   manifestFile: 'public/assets/.vite/manifest.json',
 
   /**
+   * Thư mục bundle SSR. Phải khớp với output Vite khi có serverEntryPoints.
+   */
+  serverBuildDirectory: 'public/assets/server',
+
+  /**
    * Feel free to change the value of the "assetsUrl" to
    * point to a CDN in production.
    */
