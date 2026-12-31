@@ -61,7 +61,7 @@ export default function ProductIndex({ products, meta, filters, category, altern
 
   const hrefFor = (page: number) => catalogHref({ page })
   const heading = filters.q ? t('catalog.searchResults', { q: filters.q }) : category ? category.name : filters.flash ? t('nav.flashSale') : t('common.allProducts')
-  const title = category && !filters.q ? t('catalog.categoryTitle', { name: category.name }) : heading
+  const title = category && !filters.q ? t('catalog.categoryTitle', { name: category.name }) : !filters.q && !filters.flash ? t('catalog.seoTitle') : heading
   const hasFilters = Boolean(filters.category || filters.price || filters.flash || filters.q)
   const filtered = Boolean(filters.q || filters.price || filters.flash || (filters.sort && filters.sort !== 'featured') || meta.currentPage > 1)
 
@@ -106,17 +106,18 @@ export default function ProductIndex({ products, meta, filters, category, altern
     <StoreLayout>
       <Seo
         title={title}
-        description={category?.description || t('home.metaDescription')}
+        description={category?.description || t('catalog.metaDescription')}
         alternates={alternates}
         noindex={filtered}
         jsonLd={
-          category
-            ? [
+          filtered
+            ? undefined
+            : [
                 {
                   '@context': 'https://schema.org',
                   '@type': 'CollectionPage',
-                  'name': category.name,
-                  'description': category.description,
+                  'name': category?.name ?? t('catalog.seoTitle'),
+                  'description': category?.description || t('catalog.metaDescription'),
                   'url': `${baseUrl}${alternates[locale]}`,
                 },
                 {
@@ -125,7 +126,7 @@ export default function ProductIndex({ products, meta, filters, category, altern
                   'itemListElement': [
                     { '@type': 'ListItem', 'position': 1, 'name': t('common.home'), 'item': `${baseUrl}${path('/')}` },
                     { '@type': 'ListItem', 'position': 2, 'name': t('common.products'), 'item': `${baseUrl}${path('/products')}` },
-                    { '@type': 'ListItem', 'position': 3, 'name': category.name, 'item': `${baseUrl}${alternates[locale]}` },
+                    ...(category ? [{ '@type': 'ListItem', 'position': 3, 'name': category.name, 'item': `${baseUrl}${alternates[locale]}` }] : []),
                   ],
                 },
                 {
@@ -139,7 +140,6 @@ export default function ProductIndex({ products, meta, filters, category, altern
                   })),
                 },
               ]
-            : undefined
         }
       />
       <div className="container-page">

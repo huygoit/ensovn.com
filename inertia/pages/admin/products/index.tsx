@@ -1,16 +1,29 @@
 import { Link, router } from '@inertiajs/react'
 import { Copy } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
-import { Badge, EditLink, EmptyRow, Money, NewButton, PageHeader, Pager, RowActions, SearchForm, Table, Td } from '~/components/admin/ui'
+import { Badge, EditLink, EmptyRow, Money, NewButton, PageHeader, Pager, RowActions, SearchForm, SelectFilter, Table, Td } from '~/components/admin/ui'
 
 type Row = { id: number; name: string; slug: string; type: string; isActive: boolean; category: string | null; price: number; stock: number | null; soldCount: number }
 
-export default function ProductsIndex({ products, meta }: { products: Row[]; meta: { currentPage: number; lastPage: number; total: number } }) {
+export default function ProductsIndex({
+  products,
+  meta,
+  categories,
+  filters,
+}: {
+  products: Row[]
+  meta: { currentPage: number; lastPage: number; total: number }
+  categories: { id: number; name: string }[]
+  filters: { category: string }
+}) {
   return (
     <>
       <PageHeader title="Sản phẩm" subtitle={`${meta.total} sản phẩm`} action={<NewButton href="/admin/products/create" />} />
       <div className="mb-4">
-        <SearchForm placeholder="Tên sản phẩm..." />
+        <SearchForm
+          placeholder="Tên sản phẩm..."
+          extra={<SelectFilter name="category" value={filters.category} options={[{ value: '', label: 'Mọi danh mục' }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))]} />}
+        />
       </div>
       <Table head={['Sản phẩm', 'Danh mục', 'Giá', 'Tồn kho', 'Đã bán', 'Trạng thái', '']}>
         {products.length === 0 && <EmptyRow cols={7} />}

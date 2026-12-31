@@ -7,7 +7,7 @@ export default function Footer() {
   const { t, path } = useI18n()
   const { store, social, categories, footerPages } = usePage().props
   const policies = footerPages.filter((p) => p.type === 'policy')
-  const about = footerPages.filter((p) => p.type !== 'policy')
+  const about = footerPages.filter((p) => p.type !== 'policy' && p.slug !== 'giai-phap-doanh-nghiep' && p.slug !== 'business-solutions')
   const marketplaces = [
     { label: 'Shopee', href: social.shopee },
     { label: 'TikTok Shop', href: social.tiktokShop },
@@ -20,6 +20,7 @@ export default function Footer() {
     { label: t('nav.proof'), href: path('/proof') },
     { label: t('nav.whereToBuy'), href: path('/where-to-buy') },
     { label: t('nav.dealer'), href: path('/dealer') },
+    { label: t('nav.business'), href: path('/business') },
     ...about.map((p) => ({ label: p.title, href: path(`/pages/${p.slug}`) })),
   ]
 

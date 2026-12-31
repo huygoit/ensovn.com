@@ -25,3 +25,22 @@ export function renderMarkdown(source: string | null | undefined) {
   if (!source) return ''
   return marked.parse(source, { async: false })
 }
+
+/**
+ * Bỏ cú pháp Markdown để dùng cho meta SEO và schema, tránh lộ ký tự định dạng
+ */
+export function plainMarkdown(source: string | null | undefined) {
+  if (!source) return ''
+  return renderMarkdown(source)
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(p|div|h[1-6]|li|blockquote|tr)>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim()
+}

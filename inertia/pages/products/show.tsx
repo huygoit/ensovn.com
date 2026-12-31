@@ -21,6 +21,7 @@ type Props = {
     name: string
     slug: string
     shortDescription: string
+    shortDescriptionHtml: string
     descriptionHtml: string
     usageHtml: string
     metaTitle: string
@@ -123,6 +124,8 @@ export default function ProductShow(props: Props) {
               'price': v.price,
               'priceCurrency': 'VND',
               'availability': v.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+              'itemCondition': 'https://schema.org/NewCondition',
+              'seller': { '@type': 'Organization', 'name': 'Enso' },
               'url': appUrl + props.alternates[locale],
             })),
             ...(product.ratingCount > 0 ? { aggregateRating: { '@type': 'AggregateRating', 'ratingValue': product.ratingAvg, 'reviewCount': product.ratingCount } } : {}),
@@ -187,7 +190,9 @@ export default function ProductShow(props: Props) {
               {variant.flash && <p className="mt-1 text-xs text-slate-500">{t('product.flashLimit', { count: variant.flash.perOrderLimit })}</p>}
             </div>
 
-            {product.shortDescription && <p className="mt-5 text-[15px] leading-relaxed text-slate-600">{product.shortDescription}</p>}
+            {product.shortDescriptionHtml && (
+              <div className="prose-enso mt-5 text-slate-600" dangerouslySetInnerHTML={{ __html: product.shortDescriptionHtml }} />
+            )}
 
             {product.variants.length > 1 && (
               <div className="mt-6">

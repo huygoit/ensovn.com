@@ -29,9 +29,12 @@ const pairOrNull = (data: Record<string, unknown>, name: string): Translatable |
 export default class AdminProductsController {
   async index(ctx: HttpContext) {
     const q = ctx.request.input('q', '')
+    const category = String(ctx.request.input('category', ''))
     const query = Product.query().preload('variants').preload('category').orderBy('sort_order').orderBy('id', 'desc')
     if (q) query.whereRaw("unaccent(name->>'vi') ilike unaccent(?)", [`%${q}%`])
-    const { data, meta } = await paginate(query, ctx)
+    const categoryId = Number(category)
+    if (category && Number.isInteger(categoryId) && categoryId > 0) query.where('category_id', categoryId)
+    const [{ data, meta }, categories] = await Promise.all([paginate(query, ctx), Category.query().orderBy('sort_order')])
     return ctx.inertia.render('admin/products/index', {
       products: data.map((p) => ({
         id: p.id,
@@ -45,6 +48,8 @@ export default class AdminProductsController {
         soldCount: p.soldCount,
       })),
       meta,
+      categories: categories.map((c) => ({ id: c.id, name: vi(c.name) })),
+      filters: { category },
     })
   }
 

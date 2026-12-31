@@ -40,7 +40,11 @@ export default function Seo(props: SeoProps) {
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={image} />
       <meta property="og:locale" content={shared.locale === 'en' ? 'en_US' : 'vi_VN'} />
+      <meta property="og:locale:alternate" content={shared.locale === 'en' ? 'vi_VN' : 'en_US'} />
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={props.title} />
+      {props.description && <meta name="twitter:description" content={props.description} />}
+      <meta name="twitter:image" content={image} />
       {props.jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(props.jsonLd).replace(/</g, '\\u003c') }} />
       )}

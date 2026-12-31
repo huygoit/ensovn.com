@@ -5,6 +5,9 @@ import Category from '#models/category'
 import Page from '#models/page'
 import Post from '#models/post'
 import type { Translatable } from '#database/json_column'
+import { DateTime } from 'luxon'
+
+const BUSINESS_PAGE_SLUG = 'giai-phap-doanh-nghiep'
 
 const STATIC_PATHS = ['', '/products', '/guide', '/proof', '/where-to-buy', '/blog', '/faq', '/dealer', '/business', '/track-order']
 
@@ -25,14 +28,17 @@ export default class SeoController {
       Product.query().where('is_active', true),
       Category.query().where('is_active', true),
       Page.query().where('is_active', true),
-      Post.query().where('is_active', true).whereNotNull('published_at'),
+      Post.query().where('is_active', true).whereNotNull('published_at').where('published_at', '<=', DateTime.now().toSQL()!),
     ])
     for (const p of products) {
       add('/products/', p.slug, p.updatedAt?.toISODate())
-      add('/guide/', p.slug, p.updatedAt?.toISODate())
+      if (p.type === 'single') add('/guide/', p.slug, p.updatedAt?.toISODate())
     }
     for (const c of categories) add('/products/', c.slug, c.updatedAt?.toISODate())
-    for (const p of pages) add('/pages/', p.slug, p.updatedAt?.toISODate())
+    for (const p of pages) {
+      if (p.slug.vi === BUSINESS_PAGE_SLUG) continue
+      add('/pages/', p.slug, p.updatedAt?.toISODate())
+    }
     for (const p of posts) add('/blog/', p.slug, p.updatedAt?.toISODate())
 
     const urls = entries.flatMap((e) =>
@@ -41,6 +47,7 @@ export default class SeoController {
     <loc>${escapeXml(base + e[lang])}</loc>${e.lastmod ? `\n    <lastmod>${e.lastmod}</lastmod>` : ''}
     <xhtml:link rel="alternate" hreflang="vi" href="${escapeXml(base + e.vi)}"/>
     <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(base + e.en)}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(base + e.vi)}"/>
   </url>`
       )
     )

@@ -6,6 +6,7 @@ import FlashSaleItem from '#models/flash_sale_item'
 import FlashSale from '#models/flash_sale'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import { tr } from '#services/i18n_helpers'
+import { plainMarkdown } from '#services/markdown'
 
 export type FlashPrice = {
   flashSaleItemId: number
@@ -91,7 +92,7 @@ export default class CatalogService {
       type: product.type,
       slug: tr(product.slug, locale),
       name: tr(product.name, locale),
-      shortDescription: tr(product.shortDescription, locale),
+      shortDescription: plainMarkdown(tr(product.shortDescription, locale)),
       category: product.category ? tr(product.category.name, locale) : null,
       icon: product.category?.icon ?? 'package',
       image: imageUrl(product.images[0]?.path, 400),

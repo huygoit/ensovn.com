@@ -18,6 +18,10 @@ const BUSINESS_SLUG = { vi: 'giai-phap-doanh-nghiep', en: 'business-solutions' }
 export default class ContentController {
   async page({ params, i18n, inertia, response }: HttpContext) {
     const locale = i18n.locale
+    // Trang doanh nghiệp chỉ còn một URL chuẩn /business, tránh trùng nội dung
+    if (params.slug === BUSINESS_SLUG.vi || params.slug === BUSINESS_SLUG.en) {
+      return response.redirect().status(301).toPath(`/${locale}/business`)
+    }
     const page = await this.findBySlug(Page, params.slug, locale)
     if (!page) return this.redirectOrNotFound('page', params.slug, locale, 'pages', response)
     return inertia.render('content/page', {
@@ -76,13 +80,23 @@ export default class ContentController {
   async guide({ params, i18n, inertia, response }: HttpContext) {
     const locale = i18n.locale
     const product = await CatalogService.findBySlug(params.slug, locale)
+    // Combo không có hướng dẫn riêng, chuyển về trang sản phẩm
+    if (product?.type === 'bundle') {
+      return response.redirect().status(301).toPath(`/${locale}/products/${tr(product.slug, locale)}`)
+    }
     if (!product) {
       const other = locale === 'vi' ? 'en' : 'vi'
       const found = await CatalogService.cardQuery().whereRaw('slug->>? = ?', [other, params.slug]).first()
-      if (found) return response.redirect().status(301).toPath(`/${locale}/guide/${tr(found.slug, locale)}`)
+      if (found) {
+        const target = found.type === 'bundle' ? `/${locale}/products/${tr(found.slug, locale)}` : `/${locale}/guide/${tr(found.slug, locale)}`
+        return response.redirect().status(301).toPath(target)
+      }
       const redirect = await SlugRedirect.query().where('entity_type', 'product').where('old_slug', params.slug).orderBy('created_at', 'desc').first()
       const renamed = redirect ? await CatalogService.cardQuery().where('id', redirect.entityId).first() : null
-      if (renamed) return response.redirect().status(301).toPath(`/${locale}/guide/${tr(renamed.slug, locale)}`)
+      if (renamed) {
+        const target = renamed.type === 'bundle' ? `/${locale}/products/${tr(renamed.slug, locale)}` : `/${locale}/guide/${tr(renamed.slug, locale)}`
+        return response.redirect().status(301).toPath(target)
+      }
       return notFound()
     }
     const [card] = await CatalogService.cards([product], locale)

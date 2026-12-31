@@ -31,7 +31,9 @@ function translatableLong<N extends string>(name: N): LongFields<N> {
 export const productValidator = compile({
   ...translatable('name', true),
   ...translatable('slug'),
-  ...translatable('shortDescription'),
+  // Mô tả ngắn cũng nhập Markdown nên nới giới hạn hơn một dòng chữ thường
+  shortDescription_vi: vine.string().trim().maxLength(1000).nullable().optional(),
+  shortDescription_en: vine.string().trim().maxLength(1000).nullable().optional(),
   ...translatableLong('description'),
   ...translatableLong('usageGuide'),
   ...translatable('metaTitle'),

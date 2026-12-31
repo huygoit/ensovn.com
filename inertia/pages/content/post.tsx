@@ -28,8 +28,10 @@ export default function BlogPost({ post, others, products, alternates }: Props) 
           'headline': post.title,
           'description': post.excerpt,
           'datePublished': post.publishedAt,
+          'mainEntityOfPage': appUrl + alternates[locale],
           'image': post.coverLarge ? appUrl + post.coverLarge : undefined,
           'author': { '@type': 'Organization', 'name': 'Enso' },
+          'publisher': { '@type': 'Organization', 'name': 'Enso' },
         }}
       />
       <div className="container-page pb-10">

@@ -9,7 +9,7 @@ import Wishlist from '#models/wishlist'
 import OrderItem from '#models/order_item'
 import CatalogService, { imageUrl } from '#services/catalog_service'
 import SettingsService from '#services/settings_service'
-import { renderMarkdown } from '#services/markdown'
+import { plainMarkdown, renderMarkdown } from '#services/markdown'
 import { presentReview } from '#services/presenters'
 import { tr } from '#services/i18n_helpers'
 import { notFound } from '#exceptions/not_found'
@@ -213,7 +213,8 @@ export default class ProductsController {
         type: product.type,
         name: tr(product.name, locale),
         slug: tr(product.slug, locale),
-        shortDescription: tr(product.shortDescription, locale),
+        shortDescription: plainMarkdown(tr(product.shortDescription, locale)),
+        shortDescriptionHtml: renderMarkdown(tr(product.shortDescription, locale)),
         descriptionHtml: renderMarkdown(tr(product.description, locale)),
         usageHtml: renderMarkdown(tr(product.usageGuide, locale)),
         metaTitle: tr(product.metaTitle, locale),

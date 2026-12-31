@@ -9,7 +9,7 @@ export default function Business({ title, html }: { title: string; html: string 
   const heading = title || t('nav.business')
   return (
     <StoreLayout>
-      <Seo title={heading} description={t('pages.businessSub')} />
+      <Seo title={heading} description={t('pages.businessSub')} alternates={{ vi: '/vi/business', en: '/en/business' }} />
       <div className="container-page pb-10">
         <Breadcrumbs items={[{ label: t('common.home'), href: path('/') }, { label: heading }]} />
         <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">

@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { router } from '@inertiajs/react'
 import { Copy, Download, Plus, Trash2, Upload } from 'lucide-react'
 import AdminLayout from '~/layouts/admin'
-import { Card, CheckInput, DeleteButton, FileInput, LangTabs, MoneyInput, PageHeader, ResourceForm, SelectInput, TextArea, TextInput } from '~/components/admin/ui'
+import { Card, CheckInput, DeleteButton, FieldError, LangTabs, MoneyInput, PageHeader, ResourceForm, SelectInput, TextArea, TextInput } from '~/components/admin/ui'
 
 type Lang = { vi: string; en: string }
 type Variant = { id?: number; sku: string; label: Lang; price: number; compareAtPrice: number | null; stock: number; weightGrams: number; lowStockThreshold: number; isActive: boolean; isDefault: boolean }
@@ -99,7 +99,7 @@ function ProductFormEditor({ product, categories, componentVariants, sourceProdu
                   <div className="space-y-4">
                     <TextInput label="Tên sản phẩm" name={`name_${l}`} defaultValue={product?.name[l]} required={l === 'vi'} />
                     <TextInput label="Đường dẫn (slug)" name={`slug_${l}`} defaultValue={product?.slug[l]} hint="Để trống sẽ tự tạo từ tên" />
-                    <TextArea label="Mô tả ngắn" name={`shortDescription_${l}`} defaultValue={product?.shortDescription?.[l]} rows={2} />
+                    <TextArea label="Mô tả ngắn (Markdown)" name={`shortDescription_${l}`} defaultValue={product?.shortDescription?.[l]} rows={3} />
                     <TextArea label="Mô tả chi tiết (Markdown)" name={`description_${l}`} defaultValue={product?.description?.[l]} rows={8} />
                     <TextArea label="Hướng dẫn sử dụng (Markdown)" name={`usageGuide_${l}`} defaultValue={product?.usageGuide?.[l]} rows={6} />
                     <TextInput label="Tiêu đề SEO" name={`metaTitle_${l}`} defaultValue={product?.metaTitle?.[l]} />
@@ -226,6 +226,31 @@ function BundleEditor({ items, setItems, options }: { items: { variantId: number
 }
 
 function Images({ product }: { product: Product }) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState('')
+
+  const upload = () => {
+    const file = inputRef.current?.files?.[0]
+    if (!file) {
+      setError('Chọn ảnh trước khi tải lên')
+      return
+    }
+    setError('')
+    const data = new FormData()
+    data.append('image', file)
+    setUploading(true)
+    // Giữ nguyên vị trí trang, tránh nhảy lên đầu sau khi tải ảnh
+    router.post(`/admin/products/${product.id}/images`, data, {
+      forceFormData: true,
+      preserveScroll: true,
+      onSuccess: () => {
+        if (inputRef.current) inputRef.current.value = ''
+      },
+      onFinish: () => setUploading(false),
+    })
+  }
+
   return (
     <Card>
       <h2 className="mb-3 font-bold">Ảnh sản phẩm</h2>
@@ -239,17 +264,23 @@ function Images({ product }: { product: Product }) {
           </div>
         ))}
       </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          router.post(`/admin/products/${product.id}/images`, new FormData(e.currentTarget), { forceFormData: true })
-        }}
-      >
-        <FileInput label="Thêm ảnh" name="image" hint="Ảnh tự chuyển sang WebP, tối đa 8MB" />
-        <button type="submit" className="btn-outline btn-sm mt-3">
-          <Upload size={15} /> Tải lên
-        </button>
-      </form>
+      {/* Không đặt name để form Lưu sản phẩm không gửi kèm file ảnh */}
+      <label className="label" htmlFor="product-image">
+        Thêm ảnh
+      </label>
+      <input
+        ref={inputRef}
+        id="product-image"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        className="block text-sm text-slate-500 file:mr-3 file:rounded-full file:border-0 file:bg-primary-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary"
+      />
+      <p className="mt-1 text-[13px] text-slate-500">Ảnh tự chuyển sang WebP, tối đa 8MB</p>
+      {error && <p className="field-error">{error}</p>}
+      <FieldError name="image" />
+      <button type="button" disabled={uploading} onClick={upload} className="btn-outline btn-sm mt-3">
+        <Upload size={15} /> {uploading ? 'Đang tải...' : 'Tải lên'}
+      </button>
     </Card>
   )
 }
